@@ -1,4 +1,5 @@
 "use client";
+import { live } from "@/services/countries";
 import { ReactFlow, Controls, MiniMap, Background } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import Link from "next/link";
@@ -9,15 +10,17 @@ export default function Graph() {
   const [movies] = useData("movies"),
     [mode, set] = useState(0),
     [id, pick] = useState("chan-troi-do"),
-    m = movies.find((a) => a.slug === id);
-  const items = [
-    "chan-troi-do",
-    "chan-troi-do-ii",
-    "chan-troi-do-iii",
-    "chan-troi-do-ngoai-truyen",
-    "quy-dao",
-    "ho-den",
-  ].flatMap((slug) => movies.filter((a) => a.slug === slug));
+    m = movies.find((a) => a.slug === id) || movies[0];
+  const items = live
+    ? movies.slice(0, 6)
+    : [
+        "chan-troi-do",
+        "chan-troi-do-ii",
+        "chan-troi-do-iii",
+        "chan-troi-do-ngoai-truyen",
+        "quy-dao",
+        "ho-den",
+      ].flatMap((slug) => movies.filter((a) => a.slug === slug));
   if (!items.length) return null;
   if (mode === 0) items.sort((a, b) => a.year - b.year);
   const nodes = items.map((a, i) => ({
@@ -81,7 +84,10 @@ export default function Graph() {
   return (
     <>
       <div className="film-tabs row">
-        {["Thứ tự phát hành", "Cốt truyện", "Nhân vật"].map((label, i) => (
+        {(live
+          ? ["Thứ tự phát hành"]
+          : ["Thứ tự phát hành", "Cốt truyện", "Nhân vật"]
+        ).map((label, i) => (
           <button
             className={mode === i ? "btn" : ""}
             key={label}
@@ -110,7 +116,7 @@ export default function Graph() {
         <>
           <h2>{m.title}</h2>
           <p>{m.description}</p>
-          <Link className="btn" href={"/movie/" + id}>
+          <Link className="btn" href={"/movie/" + m.slug}>
             Thông tin phim
           </Link>
         </>

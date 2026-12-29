@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { get } from "@/services/api-client";
+import { initialMovies } from "@/services/vsmov";
+export const dynamic = "force-dynamic";
 import { Art } from "@/components/common";
 import { Button } from "@/components/ui/button";
 export default async function Landing() {
-  const movies = await get("movies");
+  const movies = await initialMovies();
   return (
     <>
       <section className="landing hero">
-        <Art src="/images/0.webp" hero />
+        <Art src={movies[0]?.cover || "/images/0.webp"} hero />
         <div className="copy">
           <strong>ĐIỆN ẢNH TRỰC TUYẾN</strong>
           <h1>

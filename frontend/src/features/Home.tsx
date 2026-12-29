@@ -86,16 +86,20 @@ export function Hero({ items }: { items: MovieDetail[] }) {
           </SwiperSlide>
         ))}
       </Swiper>
-      {trailer && <video autoPlay playsInline loop src={m.source.url} />}
+      {trailer && m.source.url && (
+        <video autoPlay playsInline loop src={m.source.url} />
+      )}
       <div className="copy">
         <strong>MORIFLIX　/　PHIM NỔI BẬT</strong>
         <h1>{m.title.toUpperCase()}</h1>
         <Meta m={m} />
-        <p>{m.description}</p>
+        <p className="line-clamp-3">{m.description}</p>
         <Actions m={m} />
       </div>
       <div className="thumbs">
         <button
+          hidden={!m.source.url}
+          style={{ display: m.source.url ? undefined : "none" }}
           aria-label="Trailer demo có âm thanh"
           onClick={() => {
             play(!trailer);
@@ -158,11 +162,21 @@ export default function Home() {
         m.rating > 8.7,
     ),
     "Phim chiếu rạp": movies.filter((m) => m.type === "movies"),
-    "Phim bộ Hàn Quốc": movies.filter((m) => m.country === "Hàn Quốc"),
+    "Phim bộ Hàn Quốc": movies.filter((m) =>
+      (m.countryNames ?? [m.country]).includes("Hàn Quốc"),
+    ),
     "Anime nổi bật": movies.filter((m) => m.type === "anime"),
-    "Phim Trung Quốc": movies.filter((m) => m.country === "Trung Quốc"),
-    "Phim Âu Mỹ": movies.filter((m) =>
-      ["Anh", "Mỹ", "Pháp"].includes(m.country),
+    "Phim Trung Quốc": movies.filter((m) =>
+      (m.countryNames ?? [m.country]).includes("Trung Quốc"),
+    ),
+    "Phim Nhật Bản": movies.filter((m) =>
+      (m.countryNames ?? [m.country]).includes("Nhật Bản"),
+    ),
+    "Phim Thái Lan": movies.filter((m) =>
+      (m.countryNames ?? [m.country]).includes("Thái Lan"),
+    ),
+    "Phim Việt Nam": movies.filter((m) =>
+      (m.countryNames ?? [m.country]).includes("Việt Nam"),
     ),
     "Phim được đánh giá cao": movies.filter((m) => m.rating >= 8.5),
     "Phim sắp ra mắt": movies.filter((m) => m.status === "Sắp chiếu"),

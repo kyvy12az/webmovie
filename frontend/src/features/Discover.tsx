@@ -18,6 +18,8 @@ import {
   matches,
   type Filter,
 } from "@/services/search.service";
+import { live } from "@/services/countries";
+import { useDiscovery } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
 export default function Discover() {
   const [period, setPeriod] = useState(0);
@@ -30,6 +32,7 @@ export default function Discover() {
     q = params.get("q") || "",
     keys = Object.keys(filters) as Filter[],
     limit = Number(params.get("limit")) || 18;
+  const remote = useDiscovery(q.trim(), params.get("country") || "", loading);
   function url(k: string, v: string) {
     const s = new URLSearchParams(params);
     if (k !== "limit") s.delete("limit");
@@ -47,7 +50,12 @@ export default function Discover() {
         (!actor || m.cast.includes(actor.slug)) &&
         (!["movies", "series", "anime"].includes(name) || m.type === name) &&
         matches(m, q) &&
-        keys.every((k) => !params.get(k) || field(m, k) === params.get(k)),
+        keys.every(
+          (k) =>
+            !params.get(k) ||
+            (k === "country" && m.countryNames?.includes(params.get(k)!)) ||
+            field(m, k) === params.get(k),
+        ),
     )
     .sort((a, b) =>
       sort === "views"
@@ -103,7 +111,15 @@ export default function Discover() {
         <div className="tiles category-grid">
           {options(movies, category).map((g) => (
             <Link className="tile" key={g} href={url(category, g)}>
-              <Art src={movies.find((m) => m[category] === g)!.cover} />
+              <Art
+                src={
+                  movies.find(
+                    (m) =>
+                      m[category] === g ||
+                      (category === "country" && m.countryNames?.includes(g)),
+                  )!.cover
+                }
+              />
               <b>{g}</b>
             </Link>
           ))}
@@ -158,7 +174,13 @@ export default function Discover() {
       </div>
       {list.length > 0 &&
         ["movies", "series", "anime", "search"].includes(name) && (
-          <Link className="tile strip" href={"/watch/" + list[0].slug}>
+          <Link
+            className="tile strip"
+            href={
+              (list[0].servers?.length === 0 ? "/movie/" : "/watch/") +
+              list[0].slug
+            }
+          >
             <Art wide src={list[0].cover} />
             <b>
               <small>
@@ -167,7 +189,9 @@ export default function Discover() {
                   : "NỔI BẬT TUẦN NÀY"}
               </small>
               {list[0].title}
-              <span className="btn">▶　Xem ngay</span>
+              <span className="btn">
+                {list[0].servers?.length === 0 ? "Chi tiết" : "▶　Xem ngay"}
+              </span>
             </b>
           </Link>
         )}
@@ -207,6 +231,20 @@ export default function Discover() {
         >
           Xem thêm
         </Link>
+      )}
+      {live && name !== "trending" && list.length <= limit && (
+        <div className="row my-6">
+          {remote.isError && <p>Không tải được dữ liệu VSMov.</p>}
+          {remote.isFetching ? (
+            <p>Đang tải phim…</p>
+          ) : (
+            (!remote.data || remote.hasNextPage) && (
+              <button onClick={() => void remote.fetchNextPage()}>
+                Tải thêm từ VSMov
+              </button>
+            )
+          )}
+        </div>
       )}
     </section>
   );

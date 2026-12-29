@@ -1,4 +1,5 @@
-import { get } from "@/services/api-client";
+import { initialMovies } from "@/services/vsmov";
+export const dynamic = "force-dynamic";
 export default async function sitemap() {
   return [
     "",
@@ -6,7 +7,7 @@ export default async function sitemap() {
     "series",
     "movies",
     "anime",
-    ...(await get("movies")).map((m) => "movie/" + m.slug),
+    ...(await initialMovies()).map((m) => "movie/" + m.slug),
   ].map((p) => ({
     url:
       (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000") + "/" + p,

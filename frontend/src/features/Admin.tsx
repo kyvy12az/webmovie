@@ -1,5 +1,6 @@
 "use client";
 import { useAdminStatistics } from "@/hooks/catalog";
+import { live } from "@/services/countries";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -158,8 +159,12 @@ export default function Admin() {
         detail: a.year,
         actions: (
           <>
-            <Editor movie={a} />
-            <Confirm action={() => save(movies.filter((b) => a !== b))} />
+            {!live && <Editor movie={a} />}
+            {live ? (
+              <Link href={"/movie/" + a.slug}>Xem phim</Link>
+            ) : (
+              <Confirm action={() => save(movies.filter((b) => a !== b))} />
+            )}
           </>
         ),
       }))
@@ -339,7 +344,8 @@ export default function Admin() {
                   <option key={t}>{t}</option>
                 ))}
               </select>
-              {p.endsWith("movies") && <Editor />}
+              {p.endsWith("movies") &&
+                (live ? <span>VSMov · Chỉ đọc</span> : <Editor />)}
             </div>
             <div className="overflow-x-auto">
               <table>

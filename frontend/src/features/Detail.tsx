@@ -9,6 +9,7 @@ import { Meta, Like, PlaylistButton, Rail } from "@/components/Movies";
 import { Dialog } from "@/components/ui/dialog";
 import { Art } from "@/components/common";
 import type { MovieDetail } from "@/types";
+import { useRemoteFilm } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
 export function Episodes({ m }: { m: MovieDetail }) {
   const [s, set] = useState(0),
@@ -33,7 +34,7 @@ export function Episodes({ m }: { m: MovieDetail }) {
           return (
             <div className="panel relative row" key={episode}>
               <Link href={"/watch/" + m.slug + "?ep=" + episode}>
-                Tập {e.number}
+                Tập {e.label || e.number}
               </Link>
               <button
                 onClick={() =>
@@ -42,14 +43,16 @@ export function Episodes({ m }: { m: MovieDetail }) {
                     {
                       slug: m.slug,
                       episode,
-                      time: 36,
-                      duration: 36,
+                      time: m.servers ? m.duration * 60 : 36,
+                      duration: m.servers ? m.duration * 60 : 36,
                       date: Date.now(),
                     },
                   ])
                 }
               >
-                {h && h.time >= h.duration ? "Đã xem" : "Đánh dấu"}
+                {h && h.duration > 0 && h.time >= h.duration
+                  ? "Đã xem"
+                  : "Đánh dấu"}
               </button>
               <progress value={h?.time || 0} max={h?.duration || 36} />
             </div>
@@ -122,11 +125,11 @@ export function Reviews({ m }: { m: MovieDetail }) {
 export default function Detail() {
   const { slug } = useParams(),
     [items, , loading] = useData("movies"),
-    m = items.find((a) => a.slug === slug),
+    [m, pending] = useRemoteFilm(String(slug), items, loading),
     [actors] = useData("actors"),
     [tab, set] = useState(0),
     color = useDominantColor(m?.poster || "");
-  if (loading) return <Loading />;
+  if (pending) return <Loading />;
   if (!m) return notFound();
   return (
     <>
@@ -136,23 +139,31 @@ export default function Detail() {
           <strong>MORIFLIX　/　{m.original.toUpperCase()}</strong>
           <h1>{m.title.toUpperCase()}</h1>
           <Meta m={m} />
-          <p>{m.description}</p>
+          <p className="line-clamp-4">{m.description}</p>
           <div className="row">
-            <Link className="btn" href={"/watch/" + slug}>
-              <Play fill="currentColor" />
-              Xem ngay
-            </Link>
-            <Dialog title="Trailer demo" trigger={<button>Trailer</button>}>
-              <video controls autoPlay src={m.source.url} />
-            </Dialog>
+            {m.servers?.length === 0 ? (
+              <span>Chưa có nguồn phát</span>
+            ) : (
+              <Link className="btn" href={"/watch/" + slug}>
+                <Play fill="currentColor" />
+                Xem ngay
+              </Link>
+            )}
+            {m.source.url && (
+              <Dialog title="Trailer demo" trigger={<button>Trailer</button>}>
+                <video controls autoPlay src={m.source.url} />
+              </Dialog>
+            )}
             <Like m={m} />
             <PlaylistButton m={m} />
-            <Link
-              aria-label="Xem cùng bạn"
-              href={"/watch-party/create?movie=" + slug}
-            >
-              <Users />
-            </Link>
+            {m.servers?.length !== 0 && (
+              <Link
+                aria-label="Xem cùng bạn"
+                href={"/watch-party/create?movie=" + slug}
+              >
+                <Users />
+              </Link>
+            )}
             <button
               aria-label="Chia sẻ"
               onClick={() =>
@@ -232,16 +243,23 @@ export default function Detail() {
             <div>
               <h2>{m.title}</h2>
               <p>
-                {m.country} · {m.language} · {m.status}
+                {m.countryNames?.join(", ") || m.country} · {m.language} ·{" "}
+                {m.status}
               </p>
               <p>Đạo diễn • {m.director}</p>
+              <p>{m.description}</p>
             </div>
           </div>
         )}
-        {(tab === 1 || tab === 0) && <Episodes m={m} />}
+        {(tab === 1 || tab === 0) &&
+          (m.servers?.length === 0 ? (
+            <p>Chưa có tập phim trên VSMov.</p>
+          ) : (
+            <Episodes m={m} />
+          ))}
         {(tab === 2 || !tab) && (
           <div className="row my-6">
-            {actors
+            {(m.people || actors)
               .filter((a) => m.cast.includes(a.slug))
               .map((a) => (
                 <Link key={a.slug} href={"/actor/" + a.slug}>

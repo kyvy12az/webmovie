@@ -2,12 +2,28 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { resources } from "@/services/resources";
 import { type DB } from "@/services/api-client";
+import { live } from "@/services/countries";
+import { fetchCatalog } from "./vsmov";
 import { toast } from "sonner";
 export function useData<K extends keyof DB>(key: K) {
   const client = useQueryClient(),
     q = useQuery<DB[K]>({
       queryKey: [key],
-      queryFn: () => resources[key].list(),
+      queryFn: async () => {
+        if (live && key === "movies") return (await fetchCatalog()) as DB[K];
+        if (live && key === "actors") {
+          const films = await client.ensureQueryData({
+            queryKey: ["movies"],
+            queryFn: fetchCatalog,
+          });
+          return [
+            ...new Map(
+              films.flatMap((m) => m.people || []).map((a) => [a.slug, a]),
+            ).values(),
+          ] as DB[K];
+        }
+        return resources[key].list();
+      },
       throwOnError: true,
     });
   function save(value: DB[K], msg = "Đã lưu") {

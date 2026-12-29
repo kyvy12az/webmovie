@@ -99,13 +99,11 @@ export function Meta({ m }: { m: Film }) {
     <div className="row meta">
       <span>
         <Star size={16} fill="currentColor" />
-        {m.rating}
+        {m.rating || "—"}
       </span>
       <span>{m.year}</span>
-      <span>
-        {Math.floor(m.duration / 60)} giờ {m.duration % 60} phút
-      </span>{" "}
-      <small>T16</small>
+      <span>{m.duration ? m.duration + " phút" : "Đang cập nhật"}</span>{" "}
+      {!m.servers && <small>T16</small>}
       <small>{m.source.quality}</small>
       {m.genre}
     </div>
@@ -114,10 +112,14 @@ export function Meta({ m }: { m: Film }) {
 export function Actions({ m }: { m: Film }) {
   return (
     <div className="row">
-      <Link className="btn" href={"/watch/" + m.slug}>
-        <Play fill="currentColor" />
-        Xem ngay
-      </Link>
+      {m.servers?.length === 0 ? (
+        <small>Chưa có nguồn phát</small>
+      ) : (
+        <Link className="btn" href={"/watch/" + m.slug}>
+          <Play fill="currentColor" />
+          Xem ngay
+        </Link>
+      )}
       <Link className="btn secondary" href={"/movie/" + m.slug}>
         <Info />
         Thông tin phim
@@ -146,7 +148,7 @@ function Preview({
         background: "linear-gradient(transparent," + color + " 58%,#09090d)",
       }}
     >
-      {active && (
+      {active && m.source.url && (
         <video
           className="absolute inset-0 object-cover w-full h-full opacity-25 pointer-events-none -z-10"
           muted
@@ -160,7 +162,10 @@ function Preview({
         {m.year} · {m.genre}
       </small>
       <div className="row">
-        <Link aria-label="Phát" href={"/watch/" + m.slug}>
+        <Link
+          aria-label="Phát"
+          href={(m.servers?.length === 0 ? "/movie/" : "/watch/") + m.slug}
+        >
           <Play />
         </Link>
         <Like m={m} />
@@ -192,7 +197,7 @@ export function MovieCard({ m }: { m: Film }) {
           <Art src={m.poster} alt={m.title} />
           <span className="rating">
             <Star size={13} fill="currentColor" />
-            {m.rating}
+            {m.rating || "—"}
           </span>
         </Link>
         {(over || pinned) && <Preview m={m} active={over} pin={pin} />}
@@ -248,11 +253,13 @@ export function Continue({ h, m }: { h: WatchHistory; m: Film }) {
           {m.title}
           <br />
           <small>
-            Tập {h.episode.split("-")[1]} · Còn {Math.ceil(h.duration - h.time)}{" "}
-            giây
+            Tập {h.episode.split("-")[1]}{" "}
+            {h.duration > 0
+              ? "· Còn " + Math.ceil(h.duration - h.time) + " giây"
+              : ""}
           </small>
         </b>
-        <progress max={h.duration} value={h.time} />
+        {h.duration > 0 && <progress max={h.duration} value={h.time} />}
       </Link>
       <button
         aria-label="Xóa lịch sử"

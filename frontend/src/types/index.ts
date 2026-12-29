@@ -11,7 +11,7 @@ export interface Actor {
 }
 export interface MovieSource {
   url: string;
-  quality: VideoQuality;
+  quality: string;
 }
 export type VideoQuality = "HD" | "4K" | "Full HD";
 export interface Subtitle {
@@ -21,6 +21,7 @@ export interface Subtitle {
 export interface Episode {
   number: number;
   intro: number;
+  label?: string;
 }
 export interface Season {
   number: number;
@@ -32,6 +33,7 @@ export interface Movie {
   original: string;
   genre: string;
   country: string;
+  countryNames?: string[];
   year: number;
   rating: number;
   views: number;
@@ -49,6 +51,9 @@ export interface Movie {
 }
 export interface MovieDetail extends Movie {
   subtitles: Subtitle[];
+
+  people?: Actor[];
+  servers?: { name: string; episodes: { label: string; url: string }[] }[];
 }
 export interface Profile {
   name: string;

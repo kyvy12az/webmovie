@@ -1,4 +1,6 @@
 "use client";
+import { Stream } from "@/components/Stream";
+import { useRemoteFilm } from "@/hooks/vsmov";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -20,39 +22,46 @@ export default function Watch() {
     q = useSearchParams(),
     router = useRouter(),
     [movies, , loading] = useData("movies"),
-    m = movies.find((a) => a.slug === slug),
+    [m, pending] = useRemoteFilm(String(slug), movies, loading),
     [server, set] = useState("1");
-  if (loading) return <Loading />;
+  if (pending) return <Loading />;
   if (!m) return notFound();
   const eps = m.seasons.flatMap((s) =>
       s.episodes.map((e) => s.number + "-" + e.number),
     ),
-    ep = eps.find((v) => v === q.get("ep")) || eps[0],
+    ep = eps.find((v) => v === q.get("ep")) || eps[0] || "1-1",
     next = eps[eps.indexOf(ep) + 1];
   return (
     <section className="page screening">
       <Link className="back-film" href={"/movie/" + slug}>
         ←　{m.title}
       </Link>
-      <Player
-        key={ep + server}
-        m={m}
-        episode={ep}
-        next={next ? () => router.push("?ep=" + next) : undefined}
-      />
+      {m.servers ? (
+        <Stream key={ep} m={m} episode={ep} />
+      ) : (
+        <Player
+          key={ep + server}
+          m={m}
+          episode={ep}
+          next={next ? () => router.push("?ep=" + next) : undefined}
+        />
+      )}
       <div className="row justify-between">
         <h2>
-          {m.title} · Tập {ep}
+          {m.title} · Tập{" "}
+          {m.servers?.[0]?.episodes[+ep.split("-")[1] - 1]?.label || ep}
         </h2>
         <Link className="btn" href={"/watch-party/create?movie=" + m.slug}>
           Xem cùng bạn bè
         </Link>
       </div>
       <Meta m={m} />
-      <select aria-label="Máy chủ" onChange={(e) => set(e.target.value)}>
-        <option>Server 1 • Demo</option>
-        <option>Server 2 • Demo</option>
-      </select>
+      {!m.servers && (
+        <select aria-label="Máy chủ" onChange={(e) => set(e.target.value)}>
+          <option>Server 1 • Demo</option>
+          <option>Server 2 • Demo</option>
+        </select>
+      )}
       <Episodes m={m} />
       <Reviews m={m} />
       <Rail

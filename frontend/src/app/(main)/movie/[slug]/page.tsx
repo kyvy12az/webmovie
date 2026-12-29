@@ -1,3 +1,5 @@
+import { live } from "@/services/countries";
+import { getFilm } from "@/services/vsmov";
 import { get } from "@/services/api-client";
 export async function generateMetadata({
   params,
@@ -5,7 +7,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const m = (await get("movies")).find((x) => x.slug === slug);
+  const m = live
+    ? await getFilm(slug)
+    : (await get("movies")).find((x) => x.slug === slug);
   return {
     title: m?.title ?? "Phim",
     description: m?.description,

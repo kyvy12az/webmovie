@@ -6,11 +6,16 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) throw Error("Lỗi kết nối");
   return r.json();
 }
+import { live } from "./countries";
+const prefix = live ? "mori:vsmov:" : "mori:";
 const mock = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 export function read<K extends keyof DB>(key: K): DB[K] {
   const value =
-    typeof window !== "undefined" && localStorage.getItem("mori:" + key);
-  return value ? JSON.parse(value) : seed[key];
+    typeof window !== "undefined" && localStorage.getItem(prefix + key);
+  if (value) return JSON.parse(value);
+  if (live && key !== "users")
+    return (key === "chats" ? [[]] : []) as unknown as DB[K];
+  return seed[key];
 }
 export async function get<K extends keyof DB>(key: K): Promise<DB[K]> {
   if (!mock) return api(key);
@@ -24,5 +29,5 @@ export async function put<K extends keyof DB>(key: K, value: DB[K]) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(value),
     });
-  localStorage.setItem("mori:" + key, JSON.stringify(value));
+  localStorage.setItem(prefix + key, JSON.stringify(value));
 }

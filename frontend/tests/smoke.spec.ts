@@ -1,9 +1,15 @@
 import { test, expect } from "@playwright/test";
+import { live } from "../src/services/countries";
 const base = "http://127.0.0.1:3421";
 test.use({ channel: "chrome", viewport: { width: 1440, height: 900 } });
 test.setTimeout(240000);
 test("routes and widths", async ({ page }) => {
   const errors: string[] = [];
+  const first = live
+    ? (await (await page.request.get(base + "/api/catalog")).json()).movies[0]
+    : null;
+  const slug = first?.slug || "chan-troi-do",
+    actor = first?.cast[0] || "minh-anh";
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     if (msg.type() === "error")
@@ -23,8 +29,8 @@ test("routes and widths", async ({ page }) => {
     "/countries",
     "/trending",
     "/search",
-    "/movie/chan-troi-do",
-    "/actor/minh-anh",
+    "/movie/" + slug,
+    "/actor/" + actor,
     "/favorites",
     "/history",
     "/playlists",
@@ -35,7 +41,7 @@ test("routes and widths", async ({ page }) => {
     "/ai-assistant",
     "/mood",
     "/universe",
-    "/watch/chan-troi-do",
+    "/watch/" + slug,
     "/watch-party",
     "/watch-party/create",
     "/watch-party/MORI0",
@@ -70,6 +76,7 @@ test("routes and widths", async ({ page }) => {
   expect([...new Set(errors)]).toEqual([]);
 });
 test("library, search, auth, player, admin", async ({ page }) => {
+  test.skip(live, "CRUD và trình phát cục bộ cần dữ liệu demo cố định");
   page.on("pageerror", (e) => console.error(e.message));
   await page.goto(base + "/login");
   await page
@@ -138,6 +145,7 @@ test("library, search, auth, player, admin", async ({ page }) => {
   await expect(page.getByText("Phim sửa")).toHaveCount(0);
 });
 test("mobile navigation, filters, chat and room", async ({ page }) => {
+  test.skip(live, "Dữ liệu kịch bản demo");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/home");
   await page.getByRole("button", { name: "Menu", exact: true }).click();

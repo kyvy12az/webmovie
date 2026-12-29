@@ -102,7 +102,7 @@ function SearchOverlay() {
       <div className="row">
         {(history.length
           ? history
-          : ["Chân trời đỏ", "Mưa tháng tư", "Neon"]
+          : movies.slice(0, 3).map((m) => m.title)
         ).map((h) => (
           <button key={h} onClick={() => set(h)}>
             {h}

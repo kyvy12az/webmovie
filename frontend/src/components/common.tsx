@@ -1,4 +1,5 @@
 "use client";
+import { imagePattern } from "@/services/countries";
 import Image from "next/image";
 import Link from "next/link";
 export function Art({
@@ -14,7 +15,12 @@ export function Art({
 }) {
   return (
     <Image
-      src={src?.startsWith("/images/") ? src : "/images/0.webp"}
+      unoptimized={imagePattern.test(src)}
+      src={
+        src?.startsWith("/images/") || imagePattern.test(src)
+          ? src
+          : "/images/0.webp"
+      }
       fill
       sizes={hero || wide ? "100vw" : "(max-width:700px) 50vw, 22vw"}
       alt={alt}

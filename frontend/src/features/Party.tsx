@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 import { Mic, Video, Smile, Send } from "lucide-react";
+import { Stream } from "@/components/Stream";
 import { Player } from "./Watch";
 import { useWatchPartyStore } from "@/stores";
 import { useData } from "@/hooks/data";
@@ -20,7 +21,8 @@ export default function Party() {
     { roomId } = useParams(),
     p = usePathname(),
     params = useSearchParams(),
-    [movies, , pending] = useData("movies"),
+    [catalog, , pending] = useData("movies"),
+    movies = catalog.filter((m) => m.servers?.length !== 0),
     [rooms, save, loading] = useData("rooms"),
     [slug, set] = useState(params.get("movie") || ""),
     [text, input] = useState(""),
@@ -30,8 +32,11 @@ export default function Party() {
     [emoji, setEmoji] = useState(false),
     [msgs, post] = useState<ChatMessage[]>([]),
     chat = useWatchPartyStore((s) => s.chat);
-  if (pending || loading || !movies.length) return <Loading />;
-  const room = rooms.find((a) => a.id === roomId),
+  if (pending || loading) return <Loading />;
+  if (!movies.length) return <p className="page">Chưa có phim phát được.</p>;
+  const room = rooms.find(
+      (a) => a.id === roomId && movies.some((m) => m.slug === a.slug),
+    ),
     m = movies.find((a) => a.slug === (room?.slug || slug)) || movies[0];
   function send(t: string) {
     if (t.trim()) post([...msgs, { from: "Bạn", text: t }]);
@@ -120,7 +125,11 @@ export default function Party() {
         <>
           <div className={chat ? "room" : "solo-room"}>
             <div>
-              <Player key={room.id} m={m} episode={room.episode} />
+              {m.servers ? (
+                <Stream m={m} episode={room.episode} />
+              ) : (
+                <Player key={room.id} m={m} episode={room.episode} />
+              )}
               <h1>{room.name}</h1>
               <p>
                 Chủ phòng • {room.members[0].name} · Đồng bộ mô phỏng · Điều
@@ -265,27 +274,29 @@ export default function Party() {
           </div>
           <h2>Phòng đang mở</h2>
           <div className="tiles">
-            {rooms.map((r) => (
-              <Link key={r.id} href={"/watch-party/" + r.id}>
-                <div className="tile">
-                  <Art
-                    src={
-                      movies.find((a) => a.slug === r.slug)?.cover || m.cover
-                    }
-                  />
-                  <b>●　{r.members.length} đang xem</b>
-                  <span className="avatar z-10 ml-3 top-3">
-                    <Art src="/images/3.webp" alt={r.members[0].name} />
-                  </span>
-                </div>
-                <p>
-                  <b>{r.name}</b>
-                  <br />
-                  {r.private ? "Riêng tư" : "Công khai"} · {r.members.length}/
-                  {r.limit} · Đang xem
-                </p>
-              </Link>
-            ))}
+            {rooms
+              .filter((r) => movies.some((a) => a.slug === r.slug))
+              .map((r) => (
+                <Link key={r.id} href={"/watch-party/" + r.id}>
+                  <div className="tile">
+                    <Art
+                      src={
+                        movies.find((a) => a.slug === r.slug)?.cover || m.cover
+                      }
+                    />
+                    <b>●　{r.members.length} đang xem</b>
+                    <span className="avatar z-10 ml-3 top-3">
+                      <Art src="/images/3.webp" alt={r.members[0].name} />
+                    </span>
+                  </div>
+                  <p>
+                    <b>{r.name}</b>
+                    <br />
+                    {r.private ? "Riêng tư" : "Công khai"} · {r.members.length}/
+                    {r.limit} · Đang xem
+                  </p>
+                </Link>
+              ))}
           </div>
         </>
       )}

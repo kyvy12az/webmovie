@@ -125,7 +125,7 @@ export function Reviews({ m }: { m: MovieDetail }) {
 export default function Detail() {
   const { slug } = useParams(),
     [items, , loading] = useData("movies"),
-    [m, pending] = useRemoteFilm(String(slug), items, loading),
+    [m, pending] = useRemoteFilm(String(slug), items, loading, true),
     [actors] = useData("actors"),
     [tab, set] = useState(0),
     color = useDominantColor(m?.poster || "");
@@ -134,7 +134,7 @@ export default function Detail() {
   return (
     <>
       <div className="hero detail" style={{ backgroundColor: color }}>
-        <HeroArt src={m.cover} preload />
+        <HeroArt src={m.cover} active />
         <div className="copy">
           <strong>
             MORIFLIX　/　{m.original.toUpperCase()}
@@ -279,7 +279,9 @@ export default function Detail() {
         {(!tab || tab === 4) && (
           <Rail
             title="Phim liên quan"
-            items={items.filter((a) => a.genre === m.genre && a !== m)}
+            items={items.filter(
+              (a) => a.genre === m.genre && a.slug !== m.slug,
+            )}
           />
         )}
       </section>

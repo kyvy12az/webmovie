@@ -1,5 +1,4 @@
 "use client";
-import { signOut } from "@/services/auth.service";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -132,6 +131,7 @@ function SearchOverlay() {
   );
 }
 export default function Header() {
+  const signedIn = useAuthStore((s) => s.signedIn);
   const p = usePathname(),
     [dark, set] = useState(false),
     [movies] = useData("movies"),
@@ -164,8 +164,11 @@ export default function Header() {
         p,
       ) ? (
         p !== "/" ? null : (
-          <Link className="btn secondary ml-auto" href="/login">
-            Đăng nhập
+          <Link
+            className="btn secondary ml-auto"
+            href={signedIn ? "/profile" : "/login"}
+          >
+            {signedIn ? "Hồ sơ" : "Đăng nhập"}
           </Link>
         )
       ) : (
@@ -237,7 +240,15 @@ export default function Header() {
                 />
               </span>
             }
-            items={[...entries.slice(5), ["/login", "Đăng nhập"]]}
+            items={
+              signedIn
+                ? entries.slice(5)
+                : [
+                    ["/login", "Đăng nhập"],
+                    ["/register", "Đăng ký"],
+                    ...entries.slice(5),
+                  ]
+            }
           />
           <div className="mobile">
             <Dialog
@@ -251,6 +262,11 @@ export default function Header() {
                 </button>
               }
             >
+              {!signedIn && (
+                <Link href="/login" onClick={() => toggle(false)}>
+                  Đăng nhập
+                </Link>
+              )}
               {entries.map(([u, n]) => (
                 <Link key={u} href={u} onClick={() => toggle(false)}>
                   {n}
@@ -262,8 +278,4 @@ export default function Header() {
       )}
     </header>
   );
-}
-export function logout() {
-  signOut();
-  useAuthStore.setState({ email: "" });
 }

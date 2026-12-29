@@ -1,13 +1,20 @@
 "use client";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Toaster } from "sonner";
 import { usePathname } from "next/navigation";
-import { useAuthStore, useSettingsStore, useProfileStore } from "@/stores";
+import Session from "./Session";
 import Header from "@/components/Header";
 import Loading from "@/app/loading";
 export default function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <Session>
+      <App>{children}</App>
+    </Session>
+  );
+}
+function App({ children }: { children: React.ReactNode }) {
   const [client] = useState(
       () =>
         new QueryClient({
@@ -15,13 +22,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         }),
     ),
     p = usePathname();
-  useEffect(() => {
-    useSettingsStore.persist.rehydrate();
-    useProfileStore.persist.rehydrate();
-    useAuthStore.setState({
-      email: localStorage.email || sessionStorage.email || "",
-    });
-  }, []);
+
   return (
     <QueryClientProvider client={client}>
       <MotionConfig reducedMotion="user">

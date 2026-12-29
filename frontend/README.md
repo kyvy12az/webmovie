@@ -59,15 +59,18 @@ Trong trình phát, dùng Space hoặc K để phát và dừng, trái/phải đ
 - src/stores quản lý trạng thái trình phát, tài khoản, hồ sơ, cài đặt và giao diện. src/providers khởi tạo QueryClient, Motion và Sonner.
 - public/images, public/videos và public/subtitles chứa tài nguyên cục bộ. Ảnh nền, poster Chân trời đỏ và ảnh hậu trường được xuất từ thiết kế MoriFlix trên Figma. Các phim khác sử dụng ảnh minh họa.
 
-Sao chép .env.example thành .env.local nếu cần đổi cấu hình. NEXT_PUBLIC_USE_MOCK mặc định true. NEXT_PUBLIC_API_URL mặc định trong tệp mẫu là http://localhost:5000/api/v1. NEXT_PUBLIC_APP_NAME là tên dự kiến. Đặt NEXT_PUBLIC_SITE_URL thành URL triển khai để tạo canonical và sitemap.
+## Clerk và Supabase
 
-## Chuyển sang Node.js
+1. Sao chép .env.example thành .env.local nếu chưa có. Dùng khóa từ cùng một ứng dụng Clerk cho NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY và CLERK_SECRET_KEY. Chỉ dùng khóa công khai của Supabase cho NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY và đặt NEXT_PUBLIC_SUPABASE_URL theo dự án.
+2. Trong Clerk bật tích hợp Supabase để phiên có role authenticated. Trong Supabase → Authentication → Third-Party Auth thêm Clerk với đúng Clerk domain. Xem https://supabase.com/docs/guides/auth/third-party/clerk
+3. Với cơ sở dữ liệu mới, áp dụng supabase/migrations/20261229142302_moriflix.sql một lần. Kiểm thử chính sách bằng node --test tests/account.test.mjs.
+4. Đặt cùng tên biến trong Vercel và build lại. Dùng khóa production cùng NEXT_PUBLIC_SITE_URL=https://moriflix.kyvydev.software cho production. Luôn giữ CLERK_SECRET_KEY phía máy chủ.
+5. Thử /register, /login, chọn hồ sơ, lưu phim, đăng xuất trong /profile và đăng nhập lại trên thiết bị khác. Không có khóa Clerk thì ứng dụng chỉ hỗ trợ khách. Dữ liệu khách không được tự động chuyển sang tài khoản.
 
-Hiện tại get và put đọc ghi bộ sưu tập bằng localStorage. Khi tắt mock, adapter mong đợi GET /{key} trả về mảng JSON trực tiếp và PUT /{key} trả về JSON. Key tương ứng với các trường DB trong src/mocks/data.ts. Cần ánh xạ sang endpoint CRUD theo từng bản ghi, xử lý lỗi và phân trang trong adapter trước khi dùng thực tế. Chuyển read đồng bộ của lịch sử phát sang cache đã nạp từ máy chủ. Thay kiểm tra đăng nhập demo bằng phiên đăng nhập, phân quyền và bảo vệ route phía server. Không bật admin công khai trên môi trường thật.
+Mỗi tài khoản dùng chung thư viện giữa các hồ sơ. Mỗi nhóm dữ liệu tối đa 2 MiB. Nếu hai thiết bị ghi đè cùng phiên bản, tải lại trang để nhận dữ liệu mới trước khi thử lại. Bình luận và phòng hiện vẫn riêng từng tài khoản. Quản trị chỉ thao tác trên dữ liệu mẫu cục bộ.
 
 ## Giới hạn demo
 
 - 64 mục gồm 16 nhóm phim, phần tiếp theo và ngoại truyện, dùng lại một số poster và chân dung. Một số số liệu, thứ hạng và quan hệ phim chỉ để minh họa.
-- Dữ liệu lưu theo trình duyệt, các hồ sơ dùng chung thư viện. Xóa dữ liệu trang để khôi phục mẫu. Các thay đổi quản trị cục bộ không thay đổi metadata dựng sẵn hoặc sitemap.
-- Không gửi email, không đăng nhập OAuth, không có bảo mật phòng riêng. Trợ lý lọc từ khóa cục bộ. Phòng và tin nhắn mô phỏng không kết nối nhiều người, không dùng camera hay mic. Cần tích hợp dịch vụ AI, Socket.IO và hạ tầng video sau này.
+- Dữ liệu khách lưu theo trình duyệt. Trợ lý lọc từ khóa cục bộ. Phòng và tin nhắn mô phỏng không kết nối nhiều người, không dùng camera hay mic. Cần tích hợp dịch vụ AI, Socket.IO và hạ tầng video sau này.
 - Bố cục tham chiếu [Figma](https://www.figma.com/design/7t7LI1YWu69aixObGB9JDI). Chưa kiểm tra khớp từng lớp của 35 màn hình.

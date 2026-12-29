@@ -1,15 +1,19 @@
 import { seed, type DB } from "@/mocks/data";
 export { normalize, slugify, seasons } from "@/mocks/data";
 export type { DB };
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(process.env.NEXT_PUBLIC_API_URL + "/" + path, init);
-  if (!r.ok) throw Error("Lỗi kết nối");
-  return r.json();
-}
+import type { Account } from "./account";
 import { live, countries } from "./countries";
 const prefix = live ? "mori:vsmov:" : "mori:";
-const mock = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+let account: Account | undefined;
+export function bindAccount(next?: Account) {
+  account = next;
+}
+function personal(key: keyof DB) {
+  return !["users", "movies", "actors"].includes(key);
+}
 export function read<K extends keyof DB>(key: K): DB[K] {
+  if (account && personal(key))
+    return (account.read(key) ?? (key === "chats" ? [[]] : [])) as DB[K];
   const value =
     typeof window !== "undefined" && localStorage.getItem(prefix + key);
   if (value) {
@@ -28,16 +32,9 @@ export function read<K extends keyof DB>(key: K): DB[K] {
   return seed[key];
 }
 export async function get<K extends keyof DB>(key: K): Promise<DB[K]> {
-  if (!mock) return api(key);
-  await new Promise((r) => setTimeout(r, 120));
   return read(key);
 }
 export async function put<K extends keyof DB>(key: K, value: DB[K]) {
-  if (!mock)
-    return api(key, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(value),
-    });
+  if (account && personal(key)) return account.save(key, value);
   localStorage.setItem(prefix + key, JSON.stringify(value));
 }

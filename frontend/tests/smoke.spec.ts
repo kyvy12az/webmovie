@@ -76,20 +76,10 @@ test("routes and widths", async ({ page }) => {
   }
   expect([...new Set(errors)]).toEqual([]);
 });
-test("library, search, auth, player, admin", async ({ page }) => {
+test("library, search, guest profiles, player, admin", async ({ page }) => {
   test.skip(live, "CRUD và trình phát cục bộ cần dữ liệu demo cố định");
   page.on("pageerror", (e) => console.error(e.message));
-  await page.goto(base + "/login");
-  await page
-    .locator("form")
-    .getByText("Đăng nhập", { exact: true })
-    .last()
-    .click();
-  await expect(page.getByText("Email không hợp lệ")).toBeVisible();
-  await page.getByPlaceholder("Email").fill("demo@example.com");
-  await page.getByPlaceholder("Mật khẩu").fill("12345678");
-  await page.locator("form button.btn").click();
-  await page.waitForURL("**/profiles");
+  await page.goto(base + "/profiles");
   await page.locator(".portrait").first().click();
   await page.waitForURL("**/home");
   await page.locator('header button[aria-label="Tìm kiếm"]').click();

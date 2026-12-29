@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import { viVN } from "@clerk/localizations";
 import local from "next/font/local";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource/be-vietnam-pro/400.css";
@@ -25,8 +27,25 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={inter.variable}>
+      <head>
+        <link rel="preconnect" href="https://img.nguonc.com" />
+        <link rel="preconnect" href="https://vsmov.com" />
+      </head>
       <body>
-        <Providers>{children}</Providers>
+        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+          <ClerkProvider
+            localization={viVN}
+            signInUrl="/login"
+            signUpUrl="/register"
+            signInFallbackRedirectUrl="/profiles"
+            signUpFallbackRedirectUrl="/profiles"
+            afterSignOutUrl="/home"
+          >
+            <Providers>{children}</Providers>
+          </ClerkProvider>
+        ) : (
+          <Providers>{children}</Providers>
+        )}
       </body>
     </html>
   );

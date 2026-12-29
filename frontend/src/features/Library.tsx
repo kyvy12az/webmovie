@@ -2,7 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { format, subDays, subMonths } from "date-fns";
 import { useProfileStore, useSettingsStore, useAuthStore } from "@/stores";
 import {
@@ -14,7 +14,8 @@ import {
 } from "@/hooks/catalog";
 import { useData } from "@/hooks/data";
 import { Grid, Continue, PlaylistButton } from "@/components/Movies";
-import { links, logout } from "@/components/Header";
+import { SignOutButton, UserButton } from "@clerk/nextjs";
+import { links } from "@/components/Header";
 import { Art, Empty } from "@/components/common";
 import { Confirm, Dialog } from "@/components/ui/dialog";
 import { Edit } from "./Auth";
@@ -22,7 +23,7 @@ export const Chart = dynamic(() => import("@/components/Chart"), {
   ssr: false,
 });
 export default function Library() {
-  const router = useRouter();
+  const signedIn = useAuthStore((s) => s.signedIn);
   const page = usePathname().slice(1),
     [movies] = useMovies(),
     [fav] = useFavorites(),
@@ -103,14 +104,16 @@ export default function Library() {
               <h2>{profile.name}</h2>
               <p>{email || "Khách"}</p>
               <Edit key={profile.name + profile.avatar} index={index} />{" "}
-              <button
-                onClick={() => {
-                  logout();
-                  router.push("/");
-                }}
-              >
-                Đăng xuất
-              </button>
+              {signedIn ? (
+                <>
+                  <UserButton />
+                  <SignOutButton>
+                    <button>Đăng xuất</button>
+                  </SignOutButton>
+                </>
+              ) : (
+                <Link href="/login">Đăng nhập</Link>
+              )}
             </div>
           </div>
           {metrics}

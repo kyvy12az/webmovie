@@ -78,7 +78,7 @@ export function Hero({ items }: { items: MovieDetail[] }) {
       >
         {items.map((a, i) => (
           <SwiperSlide key={a.slug}>
-            <HeroArt preload={!i} src={a.cover} />
+            <HeroArt active={i === index} src={a.cover} />
           </SwiperSlide>
         ))}
       </Swiper>

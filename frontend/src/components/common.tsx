@@ -4,18 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 export function HeroArt({
   src,
-  preload = false,
+  active = false,
 }: {
   src: string;
-  preload?: boolean;
+  active?: boolean;
 }) {
   return (
     <>
       <div className="hero-backdrop" aria-hidden="true">
-        <Art src={src} wide />
+        <Art src={src} wide hero={active} />
       </div>
       <div className="hero-art">
-        <Art src={src} wide hero={preload} />
+        <Art src={src} wide hero={active} />
       </div>
     </>
   );
@@ -43,7 +43,8 @@ export function Art({
       fill
       sizes={hero || wide ? "100vw" : "(max-width:700px) 50vw, 22vw"}
       alt={alt}
-      preload={hero}
+      loading={hero ? "eager" : "lazy"}
+      fetchPriority={hero ? "high" : undefined}
       className="object-cover"
       onError={(e) => {
         e.currentTarget.srcset = "";

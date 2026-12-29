@@ -4,11 +4,13 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { preload } from "react-dom";
 import { useEffect } from "react";
 import { field, type Filter } from "@/services/search.service";
 import { slugify } from "@/services/api-client";
 import {
   countries,
+  imagePattern,
   live,
   PAGE_SIZE,
   isAnimationFrom,
@@ -62,6 +64,16 @@ function pageQuery(page: number, keyword = "", code = "", genre = "") {
 }
 export async function fetchCatalog(client: QueryClient) {
   const first = await client.fetchQuery(pageQuery(1));
+  // Start the banner request while saved titles are still being resolved.
+  const cover = first.movies[0]?.cover;
+  if (
+    typeof window !== "undefined" &&
+    window.location.pathname === "/home" &&
+    cover &&
+    imagePattern.test(cover)
+  ) {
+    preload(cover, { as: "image", fetchPriority: "high" });
+  }
   const saved = [
     ...read("favorites"),
     ...read("history").map((h) => h.slug),
@@ -84,24 +96,26 @@ export function useRemoteFilm(
   slug: string | undefined,
   items: MovieDetail[],
   loading: boolean,
+  parallel = false,
 ) {
   const client = useQueryClient();
   const existing = items.find((a) => a.slug === slug);
   const q = useQuery({
     queryKey: ["film", slug],
-    enabled: live && !!slug && !existing && !loading,
+    enabled: live && !!slug && !existing && (parallel || !loading),
     queryFn: () => fetchFilm(slug!),
     throwOnError: true,
   });
   useEffect(() => {
     const movie = q.data;
-    if (!movie || existing) return;
+    if (loading || !movie || existing) return;
     client.setQueryData<MovieDetail[]>(["movies"], (old) =>
       mergeMovies(old || [], [movie]),
     );
     void client.invalidateQueries({ queryKey: ["actors"] });
-  }, [q.data, existing, client]);
-  return [existing || q.data, loading || q.isLoading] as const;
+  }, [q.data, existing, client, loading]);
+  const movie = existing || q.data;
+  return [movie, !movie && (loading || q.isLoading)] as const;
 }
 type PagingOptions = {
   animation: string;

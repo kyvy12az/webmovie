@@ -40,7 +40,7 @@ export function Stream({ m, episode }: { m: MovieDetail; episode: string }) {
     const id = setTimeout(() => record(), 500);
     return () => clearTimeout(id);
   }, [slug, episode, src]);
-  if (!current) return <p>VSMov chưa cung cấp nguồn phát cho tập này.</p>;
+  if (!current) return <p>Chưa có nguồn phát cho tập này.</p>;
   return (
     <>
       <iframe

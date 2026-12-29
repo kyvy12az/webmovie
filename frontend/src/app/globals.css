@@ -262,6 +262,39 @@ aside a {
   padding: 100px var(--pad) 72px;
   transition: background-color 0.8s;
 }
+.hero-backdrop,
+.hero-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-backdrop {
+  inset: -32px;
+  filter: blur(26px) brightness(0.52);
+}
+.hero-art {
+  left: 31%;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.hero-art > img {
+  /* Override the absolute sizing of Next Image fill only in hero banners. */
+  position: static !important;
+  width: auto !important;
+  max-width: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(90deg, transparent, black 19%, black 90%, transparent),
+    linear-gradient(0deg, transparent, black 22%, black 87%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 760px) {
+  .hero-art {
+    inset: 0 0 auto;
+    height: min(65vh, 110vw);
+  }
+}
 .hero.landing {
   min-height: clamp(550px, 48vw, 940px);
 }
@@ -284,8 +317,7 @@ aside a {
   object-fit: cover;
   z-index: -1;
 }
-.hero > img,
-.hero .swiper img {
+.hero > img {
   object-position: 73% 43%;
   opacity: 0.85;
 }
@@ -710,8 +742,7 @@ th {
       transparent 95%
     );
   }
-  .hero > img,
-  .hero .swiper img {
+  .hero > img {
     object-position: 85% top;
     height: 75% !important;
   }
@@ -1162,8 +1193,7 @@ footer .row {
       linear-gradient(0deg, var(--bg), transparent 49%),
       linear-gradient(90deg, #09090df7, #09090da8 36%, #09090d08 81%);
   }
-  .hero > img,
-  .hero .swiper img {
+  .hero > img {
     opacity: 1;
     object-position: 70% 42%;
   }

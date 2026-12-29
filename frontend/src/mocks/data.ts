@@ -66,7 +66,7 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
     title,
     original: english[j] + (p ? " " + (p + 1) : ""),
     type,
-    country: j % 2 ? "Hàn Quốc" : "Trung Quốc",
+    country: j === 13 ? "Nhật Bản" : j % 2 ? "Hàn Quốc" : "Trung Quốc",
     genre: genres[j],
     year: 2026 - (i % 3) - p,
     rating: i === 0 ? 8.9 : +(9.2 - ((i * 7) % 29) / 10).toFixed(1),

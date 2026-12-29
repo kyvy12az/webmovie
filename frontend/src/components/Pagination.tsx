@@ -7,7 +7,15 @@ export function pageNumber(value: string | null) {
   const n = Number(value);
   return Number.isInteger(n) && n > 0 && n <= 2000 ? n : 1;
 }
-export function Pagination({ page, total }: { page: number; total: number }) {
+export function Pagination({
+  page,
+  total,
+  openEnded = false,
+}: {
+  page: number;
+  total: number;
+  openEnded?: boolean;
+}) {
   const path = usePathname(),
     params = useSearchParams();
   if (total <= 1) return null;
@@ -23,7 +31,8 @@ export function Pagination({ page, total }: { page: number; total: number }) {
   return (
     <div className="pagination" role="navigation" aria-label="Phân trang phim">
       <span>
-        Trang {page} / {total}
+        Trang {page}
+        {!openEnded && " / " + total}
       </span>
       {page > 1 ? (
         <Link prefetch={false} href={href(page - 1)} aria-label="Trang trước">

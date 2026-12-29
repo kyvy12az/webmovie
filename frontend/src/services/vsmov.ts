@@ -1,6 +1,10 @@
+import { nguoncFilm, nguoncCatalog } from "./nguonc";
+import { vsmovCountries } from "./countries";
 import { z } from "zod";
 import {
   allowed,
+  isAnimationFrom,
+  isSeries,
   PAGE_SIZE,
   countries,
   embedPattern,
@@ -70,15 +74,21 @@ async function request(path: string) {
   return r.json();
 }
 export async function getFilm(slug: string): Promise<MovieDetail | null> {
+  if (slug.startsWith("nguonc-")) return nguoncFilm(slug.slice(7));
   if (!/^[a-z0-9_-]{1,240}$/i.test(slug)) return null;
   const result = detail.safeParse(await request("phim/" + slug));
   if (!result.success) return null;
   const { movie: m, episodes } = result.data;
-  if (m.type !== "series" || !allowed(m.country) || m.slug !== slug)
+  if (
+    m.type !== "series" ||
+    !allowed(m.country) ||
+    !m.country.every((c) => vsmovCountries.has(c.slug)) ||
+    m.slug !== slug
+  )
     return null;
   const servers = (episodes || [])
     .map((s) => ({
-      name: s.server_name.replace(/\s+/g, " "),
+      name: "VSMov · " + s.server_name.replace(/\s+/g, " "),
       episodes: s.server_data
         .filter((e) => embedPattern.test(e.link_embed))
         .map((e) => ({ label: e.name, url: e.link_embed })),
@@ -95,20 +105,25 @@ export async function getFilm(slug: string): Promise<MovieDetail | null> {
       image: images[0] || "/images/0.webp",
     }))
     .filter((a) => a.slug && a.slug !== "-");
+  const animated = m.category.some((c) =>
+    [c.slug, slugify(c.name)].some((s) =>
+      ["hoat-hinh", "anime", "animation"].includes(s),
+    ),
+  );
   return {
     slug,
     title: m.name,
     original: m.origin_name,
     country: countryNames[0],
     countryNames,
-    genre: m.category[0]?.name || "Khác",
+    genre: animated ? "Hoạt hình" : m.category[0]?.name || "Khác",
     year: m.year,
     rating: m.tmdb?.vote_average || 0,
     views: m.view,
     poster: images[0] || "/images/0.webp",
     cover: images[1] || images[0] || "/images/0.webp",
     description: m.content.replace(/<[^>]*>/g, " ").trim(),
-    type: m.category.some((c) => c.slug === "hoat-hinh") ? "anime" : "series",
+    type: animated ? "anime" : "series",
     language: m.lang || "Chưa rõ",
     duration: parseInt(m.time) || 0,
     status:
@@ -137,14 +152,70 @@ export async function getFilm(slug: string): Promise<MovieDetail | null> {
     ],
   };
 }
-export async function catalog(page = 1, q = "", country = "") {
-  const codes = country ? [country] : [...countries.keys()];
+export async function catalog(
+  page = 1,
+  q = "",
+  country = "",
+  animation = false,
+  seriesOnly = false,
+) {
+  if (country && !countries.has(country)) throw Error("Quốc gia không hợp lệ");
+  const jobs = [nguoncCatalog(page, q, country, animation, seriesOnly)];
+  if (!country || vsmovCountries.has(country))
+    jobs.push(vsmovCatalog(page, q, country, animation));
+  const settled = await Promise.allSettled(jobs);
+  const feeds = settled.flatMap((r) =>
+    r.status === "fulfilled" ? [r.value] : [],
+  );
+  if (!feeds.length) throw Error("Không tải được nguồn phim");
+  const unique = new Map<string, MovieDetail>();
+  for (let i = 0; i < PAGE_SIZE; i++)
+    for (const feed of feeds) {
+      const movie = feed.movies[i];
+      if (
+        !movie ||
+        (seriesOnly && !isSeries(movie)) ||
+        (animation &&
+          country &&
+          !isAnimationFrom(movie, countries.get(country)!))
+      )
+        continue;
+      const key = [
+        slugify(movie.title) || movie.slug,
+        movie.year,
+        movie.country,
+        movie.type,
+      ].join(":");
+      const previous = unique.get(key);
+      if (!previous || (!previous.servers?.length && movie.servers?.length))
+        unique.set(key, movie);
+    }
+  const totalPages = Math.min(
+    2000,
+    Math.max(...feeds.map((f) => f.totalPages)),
+  );
+  return {
+    movies: [...unique.values()].slice(0, PAGE_SIZE),
+    totalPages,
+    more: totalPages > page,
+    partial: feeds.length < jobs.length || feeds.some((f) => f.partial),
+  };
+}
+async function vsmovCatalog(
+  page: number,
+  q: string,
+  country: string,
+  animation: boolean,
+) {
+  const codes = country ? [country] : [...vsmovCountries];
   if (!codes.every((c) => countries.has(c)))
     throw Error("Quốc gia không hợp lệ");
-  const limit = q ? PAGE_SIZE : PAGE_SIZE / codes.length;
+  const limit = q || animation ? 20 : 20 / codes.length;
   const paths = q
     ? ["tim-kiem?keyword=" + encodeURIComponent(q) + "&limit=" + limit]
-    : codes.map((c) => "quoc-gia/" + c + "?limit=" + limit);
+    : animation
+      ? ["the-loai/hoat-hinh?limit=" + limit]
+      : codes.map((c) => "quoc-gia/" + c + "?limit=" + limit);
   const results = await Promise.allSettled(
     paths.map(async (p) => listing.parse(await request(p + "&page=" + page))),
   );
@@ -179,7 +250,11 @@ export async function catalog(page = 1, q = "", country = "") {
       }
       if (
         r.value &&
-        (q || country || owner.get(r.value.country)?.has(r.value.slug)) &&
+        (!animation || r.value.type === "anime") &&
+        (animation ||
+          q ||
+          country ||
+          owner.get(r.value.country)?.has(r.value.slug)) &&
         (!country || r.value.countryNames?.includes(countries.get(country)!))
       )
         movies.push(r.value);

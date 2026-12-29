@@ -25,6 +25,7 @@ test("routes and widths", async ({ page }) => {
     "/movies",
     "/series",
     "/anime",
+    "/hoathinh3d",
     "/genres",
     "/countries",
     "/trending",

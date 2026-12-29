@@ -19,11 +19,19 @@ import {
   type Filter,
 } from "@/services/search.service";
 import { Pagination, pageNumber } from "@/components/Pagination";
-import { live, PAGE_SIZE } from "@/services/countries";
+import {
+  live,
+  PAGE_SIZE,
+  animationCountry,
+  isAnimationFrom,
+  isSeries,
+  seriesCountries,
+} from "@/services/countries";
 import { useDiscovery } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
 export default function Discover() {
   const [period, setPeriod] = useState(0);
+  const [scan, setScan] = useState(1);
   const path = usePathname(),
     name = path.slice(1),
     params = useSearchParams(),
@@ -31,11 +39,41 @@ export default function Discover() {
     [movies, , loading] = useData("movies"),
     [actors, , pending] = useData("actors"),
     q = params.get("q") || "",
+    series = name === "series",
     keys = Object.keys(filters) as Filter[],
     requested = pageNumber(params.get("page")),
-    country = params.get("country") || "",
+    lockedCountry = animationCountry(name),
+    country = lockedCountry || params.get("country") || "",
     paged = live && !path.startsWith("/actor/") && name !== "trending";
-  const remote = useDiscovery(requested, q.trim(), country, paged);
+  const invalidSeriesFilter =
+    series &&
+    ((!!country && !seriesCountries.includes(country)) ||
+      /hoạt hình|anime|animation/i.test(params.get("genre") || ""));
+  const remote = useDiscovery(
+    requested,
+    q.trim(),
+    country,
+    paged && !invalidSeriesFilter,
+    !series && (lockedCountry || params.get("genre") === "Hoạt hình")
+      ? "hoat-hinh"
+      : "",
+    series || lockedCountry
+      ? {
+          animation: lockedCountry,
+          filters: Object.fromEntries(
+            keys
+              .filter(
+                (k) =>
+                  k !== "country" &&
+                  !(lockedCountry && k === "genre") &&
+                  params.get(k),
+              )
+              .map((k) => [k, params.get(k)!]),
+          ),
+          scan,
+        }
+      : undefined,
+  );
   function url(k: string, v: string) {
     const s = new URLSearchParams(params);
     s.delete("limit");
@@ -44,6 +82,16 @@ export default function Discover() {
     else s.delete(k);
     return path + "?" + s;
   }
+  if (invalidSeriesFilter)
+    return (
+      <section className="page">
+        <h1>Phim bộ</h1>
+        <p>Chỉ có phim bộ Trung Quốc và Hàn Quốc tại đây.</p>
+        <Link className="btn" href="/series">
+          Đặt lại bộ lọc
+        </Link>
+      </section>
+    );
   if (loading || pending || remote.isLoading) return <Loading />;
   if (remote.isError)
     return (
@@ -53,7 +101,7 @@ export default function Discover() {
       </section>
     );
   const source = paged ? (remote.data?.movies ?? []) : movies;
-  const choices = [...movies, ...source];
+  const choices = [...movies, ...source].filter((m) => !series || isSeries(m));
   const actor = actors.find((a) => name === "actor/" + a.slug);
   if (path.startsWith("/actor/") && !actor) return notFound();
   const sort = params.get("sort") || (name === "trending" ? "views" : "year");
@@ -61,10 +109,12 @@ export default function Discover() {
     .filter(
       (m) =>
         (!actor || m.cast.includes(actor.slug)) &&
-        (name !== "anime" || m.type === "anime") &&
+        (!lockedCountry || isAnimationFrom(m, lockedCountry)) &&
+        (!series || isSeries(m)) &&
         (paged || matches(m, q)) &&
         keys.every(
           (k) =>
+            (lockedCountry !== "" && (k === "country" || k === "genre")) ||
             !params.get(k) ||
             (k === "country" && m.countryNames?.includes(params.get(k)!)) ||
             field(m, k) === params.get(k),
@@ -131,7 +181,11 @@ export default function Discover() {
       ) : (
         <>
           <strong>
-            {name === "trending" ? "BẢNG XẾP HẠNG" : "THƯ VIỆN PHIM"}
+            {lockedCountry
+              ? "HOẠT HÌNH • " + lockedCountry.toUpperCase()
+              : name === "trending"
+                ? "BẢNG XẾP HẠNG"
+                : "THƯ VIỆN PHIM"}
           </strong>
           <h1>{links[name] || "Kết quả tìm kiếm"}</h1>
         </>
@@ -177,24 +231,32 @@ export default function Discover() {
         </div>
       )}
       <div className="row my-6" id="filmography">
-        {keys.map((k) => (
-          <select
-            aria-label={filters[k]}
-            key={k}
-            value={params.get(k) || ""}
-            onChange={(e) => router.replace(url(k, e.target.value))}
-          >
-            <option value="">{filters[k]}</option>
-            {[
-              ...new Set([
-                ...options(choices, k),
-                ...(params.get(k) && k !== "country" ? [params.get(k)!] : []),
-              ]),
-            ].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        ))}
+        {keys
+          .filter((k) => !lockedCountry || (k !== "genre" && k !== "country"))
+          .map((k) => (
+            <select
+              aria-label={filters[k]}
+              key={k}
+              value={params.get(k) || ""}
+              onChange={(e) => router.replace(url(k, e.target.value))}
+            >
+              <option value="">{filters[k]}</option>
+              {[
+                ...new Set([
+                  ...(series && k === "country"
+                    ? seriesCountries
+                    : options(choices, k)),
+                  ...(params.get(k) &&
+                  k !== "country" &&
+                  !(series && k === "genre")
+                    ? [params.get(k)!]
+                    : []),
+                ]),
+              ].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          ))}
         <select
           aria-label="Sắp xếp"
           value={sort}
@@ -206,26 +268,29 @@ export default function Discover() {
         </select>
         <Link href={path}>Đặt lại</Link>
       </div>
-      {list.length > 0 && ["series", "anime", "search"].includes(name) && (
-        <Link
-          className="tile strip"
-          href={
-            (list[0].servers?.length === 0 ? "/movie/" : "/watch/") +
-            list[0].slug
-          }
-        >
-          <Art wide src={list[0].cover} />
-          <b>
-            <small>
-              {name === "search" ? "KẾT QUẢ PHÙ HỢP NHẤT" : "NỔI BẬT TUẦN NÀY"}
-            </small>
-            {list[0].title}
-            <span className="btn">
-              {list[0].servers?.length === 0 ? "Chi tiết" : "▶　Xem ngay"}
-            </span>
-          </b>
-        </Link>
-      )}
+      {list.length > 0 &&
+        ["series", "anime", "hoathinh3d", "search"].includes(name) && (
+          <Link
+            className="tile strip"
+            href={
+              (list[0].servers?.length === 0 ? "/movie/" : "/watch/") +
+              list[0].slug
+            }
+          >
+            <Art wide src={list[0].cover} />
+            <b>
+              <small>
+                {name === "search"
+                  ? "KẾT QUẢ PHÙ HỢP NHẤT"
+                  : "NỔI BẬT TUẦN NÀY"}
+              </small>
+              {list[0].title}
+              <span className="btn">
+                {list[0].servers?.length === 0 ? "Chi tiết" : "▶　Xem ngay"}
+              </span>
+            </b>
+          </Link>
+        )}
       {remote.data?.partial && (
         <p role="status">
           Một số phim chưa tải được.{" "}
@@ -262,7 +327,18 @@ export default function Discover() {
       ) : (
         list.length > 0 && <Grid items={list} />
       )}
-      {name !== "trending" && <Pagination page={page} total={total} />}
+      {remote.data?.scanMore && (
+        <button className="btn my-6" onClick={() => setScan((n) => n + 1)}>
+          Tiếp tục tìm phim phù hợp
+        </button>
+      )}
+      {name !== "trending" && (
+        <Pagination
+          page={page}
+          total={total}
+          openEnded={!!(series || lockedCountry) && remote.data?.more}
+        />
+      )}
     </section>
   );
 }

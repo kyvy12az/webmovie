@@ -2,6 +2,25 @@
 import { imagePattern } from "@/services/countries";
 import Image from "next/image";
 import Link from "next/link";
+export function HeroArt({
+  src,
+  preload = false,
+}: {
+  src: string;
+  preload?: boolean;
+}) {
+  return (
+    <>
+      <div className="hero-backdrop" aria-hidden="true">
+        <Art src={src} wide />
+      </div>
+      <div className="hero-art">
+        <Art src={src} wide hero={preload} />
+      </div>
+    </>
+  );
+}
+
 export function Art({
   src,
   alt = "",

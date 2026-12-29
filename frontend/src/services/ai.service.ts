@@ -1,3 +1,4 @@
+import { isAnimationFrom } from "./countries";
 import { normalize } from "./api-client";
 import type { Movie } from "@/types";
 export async function recommend(text: string, movies: Movie[]) {
@@ -5,7 +6,9 @@ export async function recommend(text: string, movies: Movie[]) {
   const s = normalize(text);
   const list = movies.filter(
     (m) =>
-      (!s.includes("anime") || m.type === "anime") &&
+      (!s.includes("anime") || isAnimationFrom(m, "Nhật Bản")) &&
+      (!s.includes("hoat hinh 3d") || isAnimationFrom(m, "Trung Quốc")) &&
+      (!s.includes("nhat ban") || m.country === "Nhật Bản") &&
       (!s.includes("han quoc") || m.country === "Hàn Quốc") &&
       (!s.includes("trung quoc") || m.country === "Trung Quốc") &&
       (!s.includes("2 tieng") || m.duration < 120) &&

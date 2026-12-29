@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useData, useDominantColor } from "@/hooks/data";
 import { Meta, Like, PlaylistButton, Rail } from "@/components/Movies";
 import { Dialog } from "@/components/ui/dialog";
-import { Art } from "@/components/common";
+import { Art, HeroArt } from "@/components/common";
 import type { MovieDetail } from "@/types";
 import { useRemoteFilm } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
@@ -134,9 +134,13 @@ export default function Detail() {
   return (
     <>
       <div className="hero detail" style={{ backgroundColor: color }}>
-        <Art src={m.cover} hero />
+        <HeroArt src={m.cover} preload />
         <div className="copy">
-          <strong>MORIFLIX　/　{m.original.toUpperCase()}</strong>
+          <strong>
+            MORIFLIX　/　{m.original.toUpperCase()}
+            {m.servers &&
+              (m.slug.startsWith("nguonc-") ? " · NGUỒN C" : " · VSMOV")}
+          </strong>
           <h1>{m.title.toUpperCase()}</h1>
           <Meta m={m} />
           <p className="line-clamp-4">{m.description}</p>
@@ -253,7 +257,7 @@ export default function Detail() {
         )}
         {(tab === 1 || tab === 0) &&
           (m.servers?.length === 0 ? (
-            <p>Chưa có tập phim trên VSMov.</p>
+            <p>Chưa có tập phim.</p>
           ) : (
             <Episodes m={m} />
           ))}

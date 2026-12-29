@@ -31,6 +31,7 @@ export const links: Record<string, string> = {
   universe: "Vũ trụ phim",
   profiles: "Đổi hồ sơ",
   admin: "Quản trị",
+  hoathinh3d: "Hoạt hình 3D",
 };
 function Drop({ label, items }: { label: React.ReactNode; items: string[][] }) {
   return (
@@ -170,11 +171,13 @@ export default function Header() {
       ) : (
         <>
           <nav>
-            {entries.slice(0, 3).map(([u, n]) => (
-              <Link className={u === p ? "active" : ""} href={u} key={u}>
-                {n}
-              </Link>
-            ))}
+            {[...entries.slice(0, 3), ["/hoathinh3d", links.hoathinh3d]].map(
+              ([u, n]) => (
+                <Link className={u === p ? "active" : ""} href={u} key={u}>
+                  {n}
+                </Link>
+              ),
+            )}
             {(["genre", "country"] as const).map((k, i) => {
               const [u, n] = entries[3 + i];
               return (

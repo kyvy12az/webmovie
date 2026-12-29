@@ -1,7 +1,8 @@
 import { catalog, getFilm } from "@/services/vsmov";
-import { countries } from "@/services/countries";
+import { countries, vsmovCountries } from "@/services/countries";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams,
+    seriesOnly = p.get("type") === "series",
     slug = p.get("slug"),
     page = Number(p.get("page") || 1),
     country = p.get("country") || "",
@@ -11,18 +12,27 @@ export async function GET(req: Request) {
     page < 1 ||
     page > 2000 ||
     q.length > 120 ||
-    (country && !countries.has(country))
+    (country && !(seriesOnly ? vsmovCountries : countries).has(country)) ||
+    (seriesOnly && (slug || p.get("genre") === "hoat-hinh"))
   )
     return new Response(null, { status: 400 });
   try {
-    const data = slug ? await getFilm(slug) : await catalog(page, q, country);
+    const data = slug
+      ? await getFilm(slug)
+      : await catalog(
+          page,
+          q,
+          country,
+          p.get("genre") === "hoat-hinh",
+          seriesOnly,
+        );
     return Response.json(data, {
       status: data ? 200 : 404,
       headers: { "Cache-Control": "public, max-age=120, s-maxage=600" },
     });
   } catch {
     return Response.json(
-      { error: "Không kết nối được VSMov" },
+      { error: "Không kết nối được nguồn phim" },
       { status: 502 },
     );
   }

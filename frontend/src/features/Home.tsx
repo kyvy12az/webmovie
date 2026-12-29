@@ -7,12 +7,13 @@ import { Autoplay, EffectFade } from "swiper/modules";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Volume2, VolumeX, Pause, Play } from "lucide-react";
-import { Empty, Art, Logo } from "@/components/common";
+import { Empty, Art, HeroArt, Logo } from "@/components/common";
 import { Actions, Meta, Rail } from "@/components/Movies";
 import { useData, useDominantColor } from "@/hooks/data";
 import type { MovieDetail } from "@/types";
 import Loading from "@/app/loading";
 import { links } from "@/components/Header";
+import { isSeries, isAnimationFrom } from "@/services/countries";
 import { options } from "@/services/search.service";
 export function Hero({ items }: { items: MovieDetail[] }) {
   const [index, set] = useState(0),
@@ -33,11 +34,6 @@ export function Hero({ items }: { items: MovieDetail[] }) {
         ".copy>*",
         { y: 15, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.45, stagger: 0.065 },
-      );
-      gsap.fromTo(
-        ".swiper-slide-active img",
-        { scale: 1 },
-        { scale: 1.05, duration: 8 },
       );
       gsap.to(".swiper", {
         y: 55,
@@ -82,7 +78,7 @@ export function Hero({ items }: { items: MovieDetail[] }) {
       >
         {items.map((a, i) => (
           <SwiperSlide key={a.slug}>
-            <Art wide hero={!i} src={a.cover} />
+            <HeroArt preload={!i} src={a.cover} />
           </SwiperSlide>
         ))}
       </Swiper>
@@ -161,10 +157,12 @@ export default function Home() {
         movies.some((a) => fav.includes(a.slug) && a.genre === m.genre) ||
         m.rating > 8.7,
     ),
-    "Phim bộ Hàn Quốc": movies.filter((m) =>
-      (m.countryNames ?? [m.country]).includes("Hàn Quốc"),
+    "Phim bộ Hàn Quốc": movies.filter(
+      (m) =>
+        isSeries(m) && (m.countryNames ?? [m.country]).includes("Hàn Quốc"),
     ),
-    "Anime nổi bật": movies.filter((m) => m.type === "anime"),
+    "Hoạt hình 3D": movies.filter((m) => isAnimationFrom(m, "Trung Quốc")),
+    Anime: movies.filter((m) => isAnimationFrom(m, "Nhật Bản")),
     "Phim Trung Quốc": movies.filter((m) =>
       (m.countryNames ?? [m.country]).includes("Trung Quốc"),
     ),
@@ -218,7 +216,16 @@ export default function Home() {
         </div>
         <div className="collections">
           {Object.entries(sections).map(([title, list]) => (
-            <Rail key={title} title={title} items={list.slice(0, 12)} />
+            <Rail key={title} title={title} items={list.slice(0, 12)}>
+              {(title === "Hoạt hình 3D" || title === "Anime") && (
+                <Link
+                  className="all-series"
+                  href={title === "Anime" ? "/anime" : "/hoathinh3d"}
+                >
+                  Xem tất cả →
+                </Link>
+              )}
+            </Rail>
           ))}
         </div>
         <footer>

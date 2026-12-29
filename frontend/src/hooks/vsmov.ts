@@ -5,7 +5,15 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { countries, live } from "@/services/countries";
+import { field, type Filter } from "@/services/search.service";
+import { slugify } from "@/services/api-client";
+import {
+  countries,
+  live,
+  PAGE_SIZE,
+  isAnimationFrom,
+  isSeries,
+} from "@/services/countries";
 import type { MovieDetail } from "@/types";
 import { read } from "@/services/api-client";
 type Page = {
@@ -13,12 +21,26 @@ type Page = {
   totalPages: number;
   more: boolean;
   partial: boolean;
+  scanMore?: boolean;
 };
-async function fetchPage(page: number, q = "", country = ""): Promise<Page> {
+async function fetchPage(
+  page: number,
+  q = "",
+  country = "",
+  genre = "",
+  seriesOnly = false,
+): Promise<Page> {
   const r = await fetch(
-    "/api/catalog?" + new URLSearchParams({ page: String(page), q, country }),
+    "/api/catalog?" +
+      new URLSearchParams({
+        page: String(page),
+        q,
+        country,
+        genre,
+        ...(seriesOnly ? { type: "series" } : {}),
+      }),
   );
-  if (!r.ok) throw Error("Không tải được danh sách VSMov");
+  if (!r.ok) throw Error("Không tải được danh sách phim");
   return r.json();
 }
 export function mergeMovies(...groups: MovieDetail[][]) {
@@ -27,13 +49,13 @@ export function mergeMovies(...groups: MovieDetail[][]) {
 export async function fetchFilm(slug: string): Promise<MovieDetail | null> {
   const r = await fetch("/api/catalog?slug=" + encodeURIComponent(slug));
   if (r.status === 404) return null;
-  if (!r.ok) throw Error("Không tải được phim VSMov");
+  if (!r.ok) throw Error("Không tải được phim");
   return r.json();
 }
-function pageQuery(page: number, keyword = "", code = "") {
+function pageQuery(page: number, keyword = "", code = "", genre = "") {
   return {
-    queryKey: ["catalog-page", page, keyword, code],
-    queryFn: () => fetchPage(page, keyword, code),
+    queryKey: ["catalog-page", page, keyword, code, genre],
+    queryFn: () => fetchPage(page, keyword, code, genre),
     staleTime: 900000,
     retry: 1,
   };
@@ -81,15 +103,106 @@ export function useRemoteFilm(
   }, [q.data, existing, client]);
   return [existing || q.data, loading || q.isLoading] as const;
 }
+type PagingOptions = {
+  animation: string;
+  filters: Partial<Record<Filter, string>>;
+  scan: number;
+};
+// Both providers paginate before applying our restrictions. Keep a stable order
+// across batches and count only distinct, eligible titles toward UI pages.
+async function filteredPage(
+  client: QueryClient,
+  page: number,
+  q: string,
+  code: string,
+  opts: PagingOptions,
+  signal: AbortSignal,
+): Promise<Page> {
+  const end = page * PAGE_SIZE,
+    seen = new Set<string>(),
+    eligible: MovieDetail[] = [];
+  let more = true,
+    partial = false,
+    batch = 0;
+  const filters = Object.entries(opts.filters) as [Filter, string][];
+  const cached = client.getQueriesData({
+    queryKey: ["filtered-batch", opts.animation, q, code],
+  }).length;
+  const width = opts.animation ? 4 : 1;
+  const maxBatches = cached + opts.scan * (opts.animation ? 40 : 5);
+  while (more && eligible.length <= end && batch < maxBatches) {
+    signal.throwIfAborted();
+    const results = await Promise.all(
+      Array.from(
+        { length: Math.min(width, maxBatches - batch, 2000 - batch) },
+        (_, i) => {
+          const n = batch + i + 1;
+          return client.fetchQuery({
+            queryKey: ["filtered-batch", opts.animation, q, code, n],
+            queryFn: () =>
+              fetchPage(
+                n,
+                q,
+                code,
+                opts.animation ? "hoat-hinh" : "",
+                !opts.animation,
+              ),
+            staleTime: 900000,
+            retry: 1,
+          });
+        },
+      ),
+    );
+    for (const result of results) {
+      batch++;
+      more = result.more && batch < 2000;
+      partial ||= result.partial;
+      for (const m of result.movies) {
+        if (
+          !(opts.animation
+            ? isAnimationFrom(m, opts.animation)
+            : isSeries(m)) ||
+          filters.some(([key, value]) => field(m, key) !== value)
+        )
+          continue;
+        const key = [slugify(m.title) || m.slug, m.year].join(":");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        eligible.push(m);
+      }
+      if (!more) break;
+    }
+  }
+  return {
+    movies: eligible.slice(end - PAGE_SIZE, end),
+    totalPages: Math.max(
+      more ? page : 1,
+      Math.ceil(eligible.length / PAGE_SIZE),
+    ),
+    partial,
+    more,
+    scanMore: more && eligible.length <= end,
+  };
+}
 export function useDiscovery(
   page: number,
   keyword: string,
   countryName: string,
   enabled: boolean,
+  genre = "",
+  paging?: PagingOptions,
 ) {
+  const client = useQueryClient();
   const code = [...countries].find(([, n]) => n === countryName)?.[0] || "";
   return useQuery({
-    ...pageQuery(page, keyword, code),
+    ...pageQuery(page, keyword, code, genre),
+    ...(paging
+      ? {
+          queryKey: ["filtered-page", page, keyword, code, paging],
+          queryFn: ({ signal }: { signal: AbortSignal }) =>
+            filteredPage(client, page, keyword, code, paging, signal),
+        }
+      : {}),
     enabled: live && enabled,
   });
 }

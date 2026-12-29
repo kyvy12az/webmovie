@@ -244,18 +244,7 @@ export default function Header() {
                 </button>
               }
             >
-              {!signedIn && (
-                <Link href="/login" onClick={() => toggle(false)}>
-                  Đăng nhập
-                </Link>
-              )}
-              {entries
-                .filter(([u]) => u !== "/admin")
-                .map(([u, n]) => (
-                  <Link key={u} href={u} onClick={() => toggle(false)}>
-                    {n}
-                  </Link>
-                ))}
+              <UserMenu closeDrawer={() => toggle(false)} />
             </Dialog>
           </div>
         </>

@@ -171,3 +171,97 @@
     min-height: 42px;
   }
 }
+
+@media (max-width: 1150px) {
+  header .um-trigger {
+    display: none;
+  }
+  .dialog.drawer:has(.um-mobile) {
+    inset: 0 0 0 auto;
+    transform: none;
+    width: min(360px, 92vw);
+    max-height: 100dvh;
+    padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+    border-radius: 20px 0 0 20px;
+    overscroll-behavior: contain;
+  }
+  .drawer:has(.um-mobile) h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+}
+.um-mobile {
+  font-size: 14px;
+  font-weight: 500;
+}
+.um-mobile .um-head {
+  background: linear-gradient(110deg, #ff405f19, #ffffff04);
+  border: 1px solid #ffffff0e;
+  padding: 12px;
+  border-radius: 14px;
+}
+.um-mobile .avatar {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+}
+.um-mobile a,
+.um-mobile summary {
+  border-radius: 10px;
+}
+.um-mobile .um-grid {
+  margin: 10px 0 14px;
+}
+.um-mobile-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.um-mobile .um-item {
+  gap: 8px;
+  padding: 9px 7px;
+  min-height: 44px;
+}
+.um-mobile .um-item svg {
+  flex-shrink: 0;
+}
+.um-mobile summary {
+  list-style: none;
+  cursor: pointer;
+}
+.um-mobile summary::-webkit-details-marker {
+  display: none;
+}
+.um-mobile details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.um-mobile .um-account {
+  border-block: 1px solid var(--border);
+  padding-block: 8px;
+  margin: 8px 0;
+}
+.um-mobile a[aria-current],
+.um-mobile a:active {
+  background: #ff405f18;
+  color: #ff758b;
+}
+.um-mobile a[aria-current] svg {
+  color: inherit;
+}
+.um-mobile .um-exit {
+  background: none;
+  width: 100%;
+  justify-content: center;
+}
+.um-mobile .um-actions a {
+  min-height: 44px;
+}
+@media (max-width: 360px) {
+  .um-mobile {
+    font-size: 13px;
+  }
+  .um-mobile .um-item {
+    gap: 5px;
+    padding-inline: 4px;
+  }
+}

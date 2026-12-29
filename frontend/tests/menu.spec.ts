@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const base = "http://localhost:3421";
+const base = process.env.MORI_TEST_URL || "http://localhost:3421";
 test.use({ channel: "chrome" });
 test("compact account menu and guest restrictions", async ({
   page,
@@ -9,10 +9,15 @@ test("compact account menu and guest restrictions", async ({
   await page.goto(base + "/home", { waitUntil: "domcontentloaded" });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 800 });
+    const mobile = width === 390;
+    if (mobile) await expect(page.locator("header .um-trigger")).toBeHidden();
     await page
-      .getByRole("button", { name: "Menu tài khoản" })
+      .getByRole("button", {
+        name: mobile ? "Menu" : "Menu tài khoản",
+        exact: true,
+      })
       .click({ timeout: 20000 });
-    const menu = page.locator(".um-panel").first();
+    const menu = page.locator(mobile ? ".drawer" : ".um-panel").first();
     await expect(menu).toBeVisible();
     expect(
       await menu.evaluate(
@@ -24,7 +29,12 @@ test("compact account menu and guest restrictions", async ({
     ).toBe(true);
     await expect(menu.locator(".um-grid a")).toHaveCount(3);
     await expect(menu.locator('a[href^="/admin"]')).toHaveCount(0);
-    await page.keyboard.press("Escape");
+    if (mobile) {
+      await expect(menu.locator(".um-head .avatar")).toBeVisible();
+      await menu.locator('a[href="/history"]').click();
+      await expect(menu).toBeHidden();
+      await expect(page).toHaveURL(/\/history$/);
+    } else await page.keyboard.press("Escape");
   }
   const response = await request.get(base + "/admin/users", {
     maxRedirects: 0,

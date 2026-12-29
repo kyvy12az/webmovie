@@ -10,7 +10,11 @@ export const useProfileStore = create(() => ({
   ] as Profile[],
   index: 0,
 }));
-export const useAuthStore = create(() => ({ email: "", signedIn: false }));
+export const useAuthStore = create(() => ({
+  email: "",
+  signedIn: false,
+  role: "user",
+}));
 export const useSettingsStore = create(() => ({
   auto: true,
   cc: true,

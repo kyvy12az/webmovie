@@ -29,6 +29,7 @@ import {
 } from "@/services/countries";
 import { useDiscovery } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
+import { useRanking } from "@/hooks/community";
 export default function Discover() {
   const [period, setPeriod] = useState(0);
   const [scan, setScan] = useState(1);
@@ -45,6 +46,7 @@ export default function Discover() {
     lockedCountry = animationCountry(name),
     country = lockedCountry || params.get("country") || "",
     paged = live && !path.startsWith("/actor/") && name !== "trending";
+  const ranking = useRanking(period, movies, name === "trending");
   const invalidSeriesFilter =
     series &&
     ((!!country && !seriesCountries.includes(country)) ||
@@ -92,7 +94,8 @@ export default function Discover() {
         </Link>
       </section>
     );
-  if (loading || pending || remote.isLoading) return <Loading />;
+  if (loading || pending || remote.isLoading || ranking.isLoading)
+    return <Loading />;
   if (remote.isError)
     return (
       <section className="page">
@@ -100,7 +103,12 @@ export default function Discover() {
         <button onClick={() => void remote.refetch()}>Thử lại</button>
       </section>
     );
-  const source = paged ? (remote.data?.movies ?? []) : movies;
+  const source =
+    name === "trending"
+      ? (ranking.data ?? [])
+      : paged
+        ? (remote.data?.movies ?? [])
+        : movies;
   const choices = [...movies, ...source].filter((m) => !series || isSeries(m));
   const actor = actors.find((a) => name === "actor/" + a.slug);
   if (path.startsWith("/actor/") && !actor) return notFound();
@@ -122,11 +130,7 @@ export default function Discover() {
     )
     .sort((a, b) =>
       sort === "views"
-        ? name !== "trending" || !period
-          ? b.views - a.views
-          : period === 1
-            ? b.views * b.rating - a.views * a.rating
-            : b.views * (b.year - 2020) - a.views * (a.year - 2020)
+        ? b.views - a.views
         : sort === "rating"
           ? b.rating - a.rating
           : b.year - a.year,

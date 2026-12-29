@@ -62,71 +62,14 @@ export function Episodes({ m }: { m: MovieDetail }) {
     </>
   );
 }
-export function Reviews({ m }: { m: MovieDetail }) {
-  const [comments, save] = useData("comments"),
-    [ratings, rate] = useData("ratings"),
-    [text, set] = useState("");
-  return (
-    <>
-      <h2>Đánh giá & bình luận</h2>
-      <div className="row">
-        <select
-          aria-label="Đánh giá"
-          value={ratings.find((r) => r.slug === m.slug)?.score || 0}
-          onChange={(e) =>
-            rate([
-              ...ratings.filter((r) => r.slug !== m.slug),
-              { slug: m.slug, score: +e.target.value },
-            ])
-          }
-        >
-          <option disabled value="0">
-            Chấm điểm
-          </option>
-          {Array.from({ length: 10 }, (_, i) => (
-            <option key={i} value={i + 1}>
-              {i + 1}/10
-            </option>
-          ))}
-        </select>
-        <input
-          placeholder="Viết bình luận"
-          value={text}
-          onChange={(e) => set(e.target.value)}
-        />
-        <button
-          disabled={!text.trim()}
-          onClick={() => {
-            save([
-              { slug: m.slug, text, status: "Chờ duyệt", spoiler: false },
-              ...comments,
-            ]);
-            set("");
-          }}
-        >
-          Gửi
-        </button>
-      </div>
-      {comments
-        .filter((c) => c.slug === m.slug && c.status !== "Ẩn")
-        .map((c, i) =>
-          c.spoiler ? (
-            <details key={i}>
-              <summary>Spoiler</summary>
-              {c.text}
-            </details>
-          ) : (
-            <p key={i}>{c.text}</p>
-          ),
-        )}
-    </>
-  );
-}
+import { Reviews } from "@/components/Reviews";
+import { useReviews } from "@/hooks/community";
 export default function Detail() {
   const { slug } = useParams(),
     [items, , loading] = useData("movies"),
     [m, pending] = useRemoteFilm(String(slug), items, loading, true),
     [actors] = useData("actors"),
+    { data: community } = useReviews(String(slug)),
     [tab, set] = useState(0),
     color = useDominantColor(m?.poster || "");
   if (pending) return <Loading />;
@@ -142,7 +85,15 @@ export default function Detail() {
               (m.slug.startsWith("nguonc-") ? " · NGUỒN C" : " · VSMOV")}
           </strong>
           <h1>{m.title.toUpperCase()}</h1>
-          <Meta m={m} />
+          <Meta
+            m={community?.average ? { ...m, rating: community.average } : m}
+          />
+          {community && (
+            <small>
+              {community.views} lượt xem · {community.votes} đánh giá trên
+              MoriFlix
+            </small>
+          )}
           <p className="line-clamp-4">{m.description}</p>
           <div className="row">
             {m.servers?.length === 0 ? (
@@ -187,7 +138,7 @@ export default function Detail() {
             "Tổng quan",
             "Danh sách tập",
             "Diễn viên",
-            "Đánh giá",
+            "Đánh giá & bình luận",
             "Phim liên quan",
           ].map((n, i) => (
             <button
@@ -275,7 +226,7 @@ export default function Detail() {
               ))}
           </div>
         )}
-        {tab === 3 && <Reviews m={m} />}
+        {tab === 3 && <Reviews key={m.slug} m={m} />}
         {(!tab || tab === 4) && (
           <Rail
             title="Phim liên quan"

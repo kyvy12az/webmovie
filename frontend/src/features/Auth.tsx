@@ -4,6 +4,7 @@ import { clerkEnabled } from "@/services/account";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { currentAccount } from "@/services/api-client";
 import { toast } from "sonner";
 import { Art } from "@/components/common";
 import { Dialog } from "@/components/ui/dialog";
@@ -32,6 +33,7 @@ export function Edit({ index }: { index?: number }) {
     >
       <input
         aria-label="Tên"
+        maxLength={100}
         value={name}
         onChange={(e) => set(e.target.value)}
       />
@@ -49,9 +51,21 @@ export function Edit({ index }: { index?: number }) {
       <button
         className="btn"
         disabled={!name.trim()}
-        onClick={() => {
+        onClick={async () => {
           const list = [...profiles];
-          list[index ?? profiles.length] = { name, avatar };
+          const account = currentAccount();
+          const id = index === undefined ? undefined : profiles[index].id;
+          try {
+            const savedId = await account?.edit({ name, avatar, id });
+            list[index ?? profiles.length] = {
+              name: name.trim(),
+              avatar,
+              id: savedId,
+            };
+          } catch {
+            toast.error("Không thể lưu hồ sơ. Tối đa 12 hồ sơ.");
+            return;
+          }
           useProfileStore.setState({ profiles: list });
           show(false);
           toast.success("Đã lưu hồ sơ");
@@ -79,6 +93,11 @@ export default function Auth() {
               <button
                 className="portrait"
                 onClick={() => {
+                  if (a.id && currentAccount()) {
+                    window.history.replaceState(null, "", "/home");
+                    void currentAccount()?.switchProfile(a.id);
+                    return;
+                  }
                   useProfileStore.setState({ index: i });
                   router.push("/home");
                 }}

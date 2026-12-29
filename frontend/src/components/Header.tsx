@@ -7,7 +7,8 @@ import { DropdownMenu as MenuRoot } from "radix-ui";
 import { useData } from "@/hooks/data";
 import { normalize } from "@/services/api-client";
 import { matches, options } from "@/services/search.service";
-import { useProfileStore, useUIStore, useAuthStore } from "@/stores";
+import { useUIStore, useAuthStore } from "@/stores";
+import UserMenu from "./UserMenu";
 import { Logo, Art } from "./common";
 import { Dialog } from "./ui/dialog";
 export const links: Record<string, string> = {
@@ -136,7 +137,6 @@ export default function Header() {
     [dark, set] = useState(false),
     [movies] = useData("movies"),
     [notes] = useData("notifications"),
-    profile = useProfileStore((s) => s.profiles[s.index]),
     [drawer, toggle] = useState(false);
   useEffect(() => {
     function scroll() {
@@ -231,25 +231,7 @@ export default function Header() {
               <Heart />
             </Link>
           </div>
-          <Drop
-            label={
-              <span className="avatar">
-                <Art
-                  alt={profile.name}
-                  src={"/images/" + profile.avatar + ".webp"}
-                />
-              </span>
-            }
-            items={
-              signedIn
-                ? entries.slice(5)
-                : [
-                    ["/login", "Đăng nhập"],
-                    ["/register", "Đăng ký"],
-                    ...entries.slice(5),
-                  ]
-            }
-          />
+          <UserMenu />
           <div className="mobile">
             <Dialog
               title="MoriFlix"
@@ -267,11 +249,13 @@ export default function Header() {
                   Đăng nhập
                 </Link>
               )}
-              {entries.map(([u, n]) => (
-                <Link key={u} href={u} onClick={() => toggle(false)}>
-                  {n}
-                </Link>
-              ))}
+              {entries
+                .filter(([u]) => u !== "/admin")
+                .map(([u, n]) => (
+                  <Link key={u} href={u} onClick={() => toggle(false)}>
+                    {n}
+                  </Link>
+                ))}
             </Dialog>
           </div>
         </>

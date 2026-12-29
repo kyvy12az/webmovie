@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { live } from "../src/services/countries";
-const base = "http://127.0.0.1:3421";
+const base = "http://localhost:3421";
 test.use({ channel: "chrome", viewport: { width: 1440, height: 900 } });
 test.setTimeout(240000);
 test("routes and widths", async ({ page }) => {

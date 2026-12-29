@@ -5,6 +5,9 @@ import type { Account } from "./account";
 import { live, countries } from "./countries";
 const prefix = live ? "mori:vsmov:" : "mori:";
 let account: Account | undefined;
+export function currentAccount() {
+  return account;
+}
 export function bindAccount(next?: Account) {
   account = next;
 }

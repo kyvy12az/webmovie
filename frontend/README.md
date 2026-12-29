@@ -63,11 +63,17 @@ Trong trình phát, dùng Space hoặc K để phát và dừng, trái/phải đ
 
 1. Sao chép .env.example thành .env.local nếu chưa có. Dùng khóa từ cùng một ứng dụng Clerk cho NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY và CLERK_SECRET_KEY. Chỉ dùng khóa công khai của Supabase cho NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY và đặt NEXT_PUBLIC_SUPABASE_URL theo dự án.
 2. Trong Clerk bật tích hợp Supabase để phiên có role authenticated. Trong Supabase → Authentication → Third-Party Auth thêm Clerk với đúng Clerk domain. Xem https://supabase.com/docs/guides/auth/third-party/clerk
-3. Với cơ sở dữ liệu mới, áp dụng supabase/migrations/20261229142302_moriflix.sql một lần. Kiểm thử chính sách bằng node --test tests/account.test.mjs.
+3. Với database mới, chạy các file SQL trong supabase/migrations theo thứ tự thời gian. Kiểm thử bằng node --test tests/account.test.mjs tests/community.test.mjs.
 4. Đặt cùng tên biến trong Vercel và build lại. Dùng khóa production cùng NEXT_PUBLIC_SITE_URL=https://moriflix.kyvydev.software cho production. Luôn giữ CLERK_SECRET_KEY phía máy chủ.
 5. Thử /register, /login, chọn hồ sơ, lưu phim, đăng xuất trong /profile và đăng nhập lại trên thiết bị khác. Không có khóa Clerk thì ứng dụng chỉ hỗ trợ khách. Dữ liệu khách không được tự động chuyển sang tài khoản.
 
-Mỗi tài khoản dùng chung thư viện giữa các hồ sơ. Mỗi nhóm dữ liệu tối đa 2 MiB. Nếu hai thiết bị ghi đè cùng phiên bản, tải lại trang để nhận dữ liệu mới trước khi thử lại. Bình luận và phòng hiện vẫn riêng từng tài khoản. Quản trị chỉ thao tác trên dữ liệu mẫu cục bộ.
+## Vận hành tài khoản và cộng đồng
+
+- Sau khi deploy, thêm endpoint https://moriflix.kyvydev.software/api/webhooks/clerk trong Clerk cho user.created, user.updated và user.deleted. Đặt CLERK_WEBHOOK_SIGNING_SECRET từ endpoint đó và SUPABASE_SECRET_KEY của đúng dự án trong biến môi trường máy chủ Vercel, rồi redeploy. Không dùng tiền tố NEXT_PUBLIC_ cho hai khóa này. Gửi thử sự kiện user.updated và kiểm tra mã 204. Nếu chưa cấu hình, webhook trả 503, tài khoản được tạo khi đăng nhập nhưng chưa đồng bộ tên/email từ Clerk. Các tài khoản cũ cần phát lại user.updated để điền thông tin.
+- Chỉ dùng SQL Editor với quyền chủ dự án để khởi tạo admin đầu tiên sau khi xác minh ID trong Clerk. Chạy UPDATE mori.users SET role='admin' WHERE id='CLERK_USER_ID' AND NOT disabled RETURNING id; rồi tải lại trang. Sau đó cấp quyền qua /admin/users. Moderator chỉ truy cập /admin/comments. Các trang quản trị phim và tổng quan vẫn là bản mẫu.
+- Dữ liệu nằm trong schema mori riêng tư. Tài khoản truy cập qua các hàm mori_library và mori_social. Không đưa schema mori vào danh sách schema công khai của API. Bảng mori_data cũ giữ để đối chiếu. Khi chuyển đổi chỉ có dữ liệu hồ sơ. Cần chuyển riêng các nhóm khác nếu áp dụng trên dự án khác có dữ liệu.
+- Thư viện, cài đặt và lịch sử tách theo hồ sơ đăng nhập. Mỗi nhóm tối đa 2 MiB. Làm mới khi quay lại cửa sổ hoặc mỗi 60 giây khi mở. Khi xung đột phiên bản, tải lại trước khi lưu lại. Hồ sơ đang chọn lưu riêng theo tab. Điểm và lượt thích tính theo tài khoản. Tên và avatar hồ sơ được hiển thị công khai khi bình luận.
+- Lượt xem tính khi tài khoản đăng nhập mở trang xem 15 giây và tab đang hiển thị lúc ghi nhận. Mỗi phim tính tối đa một lần mỗi tài khoản trong từng khung 30 phút. Đây là thống kê mở trang, không xác minh video trong iframe đã phát. Xếp hạng theo ngày, tuần, tháng tại Asia/Ho_Chi_Minh. Trình phát HTML5 lưu giây xem, iframe ngoài chỉ hỗ trợ lịch sử theo tập.
 
 ## Giới hạn demo
 

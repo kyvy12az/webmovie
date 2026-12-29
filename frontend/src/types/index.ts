@@ -56,6 +56,7 @@ export interface MovieDetail extends Movie {
   servers?: { name: string; episodes: { label: string; url: string }[] }[];
 }
 export interface Profile {
+  id?: string;
   name: string;
   avatar: number;
 }

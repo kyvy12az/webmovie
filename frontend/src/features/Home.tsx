@@ -1,4 +1,5 @@
 "use client";
+import { useRanking } from "@/hooks/community";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -132,6 +133,7 @@ export default function Home() {
     [history] = useData("history"),
     [period, set] = useState(0),
     [fav] = useData("favorites");
+  const { data: top = [] } = useRanking(period, movies);
   if (loading) return <Loading />;
   if (!movies.length)
     return (
@@ -142,15 +144,6 @@ export default function Home() {
   const watched = history
     .filter((h) => movies.some((m) => m.slug === h.slug))
     .filter((h, i, l) => l.findIndex((a) => a.slug === h.slug) === i);
-  const top = [...movies]
-    .sort((a, b) =>
-      period === 0
-        ? b.views - a.views
-        : period === 1
-          ? b.views * b.rating - a.views * a.rating
-          : b.views * (b.year - 2020) - a.views * (a.year - 2020),
-    )
-    .slice(0, 10);
   const sections: Record<string, MovieDetail[]> = {
     "Dành riêng cho bạn": movies.filter(
       (m) =>

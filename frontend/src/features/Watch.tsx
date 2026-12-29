@@ -11,7 +11,9 @@ import {
 } from "next/navigation";
 import { useData } from "@/hooks/data";
 import { Rail, Meta } from "@/components/Movies";
-import { Reviews, Episodes } from "./Detail";
+import { Reviews } from "@/components/Reviews";
+import { useCountView } from "@/hooks/community";
+import { Episodes } from "./Detail";
 import Loading from "@/app/loading";
 import { useState } from "react";
 export const Player = dynamic(() => import("@/components/Player"), {
@@ -24,6 +26,7 @@ export default function Watch() {
     [movies, , loading] = useData("movies"),
     [m, pending] = useRemoteFilm(String(slug), movies, loading),
     [server, set] = useState("1");
+  useCountView(m?.slug);
   if (pending) return <Loading />;
   if (!m) return notFound();
   const eps = m.seasons.flatMap((s) =>
@@ -63,7 +66,7 @@ export default function Watch() {
         </select>
       )}
       <Episodes m={m} />
-      <Reviews m={m} />
+      <Reviews key={m.slug} m={m} />
       <Rail
         title="Có thể bạn cũng thích"
         items={movies.filter((a) => a.genre === m.genre && m !== a)}

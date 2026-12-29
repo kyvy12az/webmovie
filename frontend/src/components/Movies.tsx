@@ -306,7 +306,16 @@ export function Rail({
   history?: WatchHistory[];
   children?: React.ReactNode;
 }) {
-  if (!items.length) return null;
+  if (!items.length)
+    return rank ? (
+      <section className="rail">
+        <div className="row justify-between">
+          <h2>{title}</h2>
+          {children}
+        </div>
+        <p>Chưa có lượt xem trong khoảng thời gian này.</p>
+      </section>
+    ) : null;
   return (
     <section className="rail">
       <div className="row justify-between">

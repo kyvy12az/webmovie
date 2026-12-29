@@ -1,1 +1,4 @@
-export { default } from "@/features/Admin";
+import Moderation from "@/features/Moderation";
+export default function Page() {
+  return <Moderation />;
+}

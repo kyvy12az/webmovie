@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { allowed, countries, live } from "../src/services/countries";
 import type { MovieDetail } from "../src/types";
-const origin = "http://127.0.0.1:3421";
+const origin = "http://localhost:3421";
 test.use({ channel: "chrome" });
 test("only approved countries", () => {
   expect(allowed([])).toBe(false);

@@ -17,35 +17,82 @@ export async function loadAccount(
       return token;
     },
   });
-  const { data, error } = await db
-    .from("mori_data")
-    .select("category,payload,revision")
-    .eq("owner_id", owner);
-  if (error) throw error;
-  const rows = new Map(data.map((row) => [String(row.category), row]));
+
+  const storageKey = "mori:active:" + owner;
+  const active = sessionStorage.getItem(storageKey);
+  async function rpc(op: string, pid: string | null, args: object = {}) {
+    const { data, error } = await db.rpc("mori_library", { op, pid, args });
+    if (error) throw error;
+    return data;
+  }
+  const snapshot = await rpc("open", active).catch((e) => {
+    if (active && e.message === "Invalid profile") return rpc("open", null);
+    throw e;
+  });
+  const pid: string = snapshot.active;
+  sessionStorage.setItem(storageKey, pid);
+  const rows = snapshot.items,
+    versions = snapshot.revisions;
+  rows.profiles = {
+    profiles: snapshot.profiles,
+    index: snapshot.profiles.findIndex((p: { id: string }) => p.id === pid),
+  };
   const writes = new Map<string, Promise<void>>();
   function save(category: string, payload: unknown) {
     const pending = writes.get(category) ?? Promise.resolve();
     const next = pending
       .catch(() => {})
       .then(async () => {
-        const old = rows.get(category);
-        const revision = (old?.revision ?? 0) + 1;
-        const table = db.from("mori_data");
-        const request = old
-          ? table
-              .update({ payload, revision })
-              .eq("owner_id", owner)
-              .eq("category", category)
-              .eq("revision", old.revision)
-          : table.insert({ owner_id: owner, category, payload });
-        const result = await request.select("revision").single();
-        if (result.error) throw result.error;
-        rows.set(category, { category, payload, revision });
+        versions[category] = await rpc("save", pid, {
+          category,
+          payload,
+          revision: versions[category] ?? 0,
+        });
+        rows[category] = payload;
       });
     writes.set(category, next);
     return next;
   }
-  return { read: (name: string) => rows.get(name)?.payload, save };
+  async function refresh() {
+    await Promise.allSettled(writes.values());
+    const before = { ...versions },
+      fresh = await rpc("open", pid);
+    const changed: string[] = [];
+    for (const [key, v] of Object.entries(fresh.revisions)) {
+      if (v !== versions[key] && versions[key] === before[key]) {
+        rows[key] = fresh.items[key] ?? [];
+        versions[key] = v;
+        changed.push(key);
+      }
+    }
+    rows.ratings = fresh.items.ratings ?? [];
+    rows.profiles.profiles = fresh.profiles;
+    return [...changed, "ratings"];
+  }
+  return {
+    db,
+    pid,
+    role: String(snapshot.role),
+    refresh,
+    read: (key: string) => rows[key],
+    save,
+    edit: (args: object) => rpc("profile", pid, args),
+    async switchProfile(id: string) {
+      await Promise.allSettled(writes.values());
+      sessionStorage.setItem(storageKey, id);
+      // Restart the session boundary and discard the previous profile’s query cache.
+      location.reload();
+    },
+  };
 }
 export type Account = Awaited<ReturnType<typeof loadAccount>>;
+export function publicDatabase() {
+  if (!url || !key) throw Error("Supabase chưa được cấu hình");
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}

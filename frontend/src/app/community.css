@@ -1,0 +1,173 @@
+.um-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #b5b5c4;
+}
+.um-trigger[data-state="open"] .avatar {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.um-panel {
+  z-index: 90;
+  width: min(296px, calc(100vw - 24px));
+  padding: 10px;
+  background: #15151dfc;
+  color: #f6f6fa;
+  border: 1px solid #ffffff1c;
+  border-radius: 18px;
+  box-shadow: 0 18px 55px #0009;
+  font-size: 14px;
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+.um-panel [role="menuitem"] {
+  cursor: pointer;
+  outline: none;
+  border-radius: 10px;
+}
+.um-head,
+.um-item,
+.um-actions a,
+.um-grid a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  line-height: 1.3;
+}
+.um-head {
+  padding: 7px 8px 10px;
+}
+.um-head span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.um-head b,
+.um-head small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.um-head b {
+  font-size: 16px;
+}
+.um-head small {
+  font-size: 12px;
+  color: #b4b4c3;
+  margin-top: 3px;
+}
+.um-grid,
+.um-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 6px 0 9px;
+}
+.um-grid a {
+  background: #ffffff09;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  height: 64px;
+}
+.um-grid svg {
+  width: 19px;
+  height: 19px;
+  color: #ff728a;
+}
+.um-item {
+  padding: 10px 11px;
+  min-height: 39px;
+}
+.um-item svg,
+.um-actions svg {
+  width: 17px;
+  height: 17px;
+}
+.um-item svg {
+  color: #b6b6c7;
+}
+.um-rule {
+  height: 1px;
+  background: #ffffff16;
+  margin: 6px 5px;
+}
+.um-exit,
+.um-exit svg {
+  color: #ff728a;
+}
+.um-actions {
+  grid-template-columns: 1fr 1fr;
+  margin: 9px 0 0;
+}
+.um-actions a {
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.um-actions a:first-child {
+  background: var(--primary);
+  color: white;
+}
+.um-panel [data-highlighted],
+.um-item[data-state="open"] {
+  background: #ffffff12;
+  color: white;
+}
+.um-panel [data-highlighted] svg {
+  color: #ff8096;
+}
+.um-sub {
+  width: 175px;
+  padding: 6px;
+}
+.mori-reviews {
+  margin-block: 28px;
+  max-width: 940px;
+}
+.mori-reviews form,
+.mori-reviews > a {
+  display: block;
+  margin: 20px 0;
+}
+.mori-reviews input {
+  flex: 1;
+  min-width: 120px;
+}
+.mori-message {
+  padding: 16px 0 0;
+  border-top: 1px solid #ffffff14;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.mori-message p {
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+.mori-message button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #c1c1cc;
+  font-size: 13px;
+  padding: 6px;
+}
+.mori-message button[aria-pressed="true"],
+.mori-message button:hover,
+.mori-reviews > a {
+  color: #ff728a;
+}
+.mori-reviews small {
+  color: #ababbb;
+}
+@media (max-width: 760px) {
+  .um-trigger > svg {
+    display: none;
+  }
+  .um-panel .um-item {
+    min-height: 42px;
+  }
+}

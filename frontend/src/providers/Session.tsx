@@ -16,7 +16,11 @@ function guestState(name: string) {
 }
 function attach(account?: Account, name?: string, email?: string) {
   bindAccount(account);
-  useAuthStore.setState({ signedIn: !!account, email: email || "" });
+  useAuthStore.setState({
+    signedIn: !!account,
+    role: account?.role || "user",
+    email: email || "",
+  });
   const profiles = account
     ? account.read("profiles")
     : guestState("mori-profile");
@@ -42,11 +46,14 @@ function attach(account?: Account, name?: string, email?: string) {
         .catch(() => toast.error("Không thể đồng bộ. Hãy tải lại trang."));
     else localStorage.setItem(local, JSON.stringify({ state, version: 0 }));
   }
-  const profilesOff = useProfileStore.subscribe((state) =>
-    save("profiles", "mori-profile", state),
+  const profilesOff = useProfileStore.subscribe(
+    (state) => !account && save("profiles", "mori-profile", state),
   );
-  const settingsOff = useSettingsStore.subscribe((state) =>
-    save("settings", "mori-settings", state),
+  const settingsOff = useSettingsStore.subscribe(
+    (state) =>
+      (!account ||
+        JSON.stringify(account.read("settings")) !== JSON.stringify(state)) &&
+      save("settings", "mori-settings", state),
   );
   return () => {
     profilesOff();

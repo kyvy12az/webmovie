@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   webServer: {
-    command: "node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3421",
-    url: "http://127.0.0.1:3421",
+    command: "node node_modules/next/dist/bin/next start -H localhost -p 3421",
+    url: "http://localhost:3421/robots.txt",
   },
   outputDir: "test-results/production",
   expect: { timeout: 10000 },

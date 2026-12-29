@@ -5,18 +5,20 @@ export function Art({
   src,
   alt = "",
   hero = false,
+  wide = false,
 }: {
   src: string;
   alt?: string;
   hero?: boolean;
+  wide?: boolean;
 }) {
   return (
     <Image
       src={src?.startsWith("/images/") ? src : "/images/0.webp"}
       fill
-      sizes={hero ? "100vw" : "(max-width:700px) 50vw, 22vw"}
+      sizes={hero || wide ? "100vw" : "(max-width:700px) 50vw, 22vw"}
       alt={alt}
-      priority={hero}
+      preload={hero}
       className="object-cover"
       onError={(e) => {
         e.currentTarget.srcset = "";

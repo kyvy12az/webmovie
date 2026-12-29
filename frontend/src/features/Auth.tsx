@@ -32,7 +32,7 @@ export function Edit({ index }: { index?: number }) {
         onChange={(e) => set(e.target.value)}
       />
       <div className="row">
-        {[1, 2, 3, 4, 7, 10, 12, 14].map((a) => (
+        {[16, 17, 1, 2, 3, 4, 7, 10, 12, 14].map((a) => (
           <button
             key={a}
             className={"avatar " + (avatar === a ? "selected" : "")}
@@ -99,7 +99,7 @@ export default function Auth() {
   }
   if (path === "/profiles")
     return (
-      <section className="page text-center mt-20">
+      <section className="page profiles text-center mt-20">
         <h1>Ai đang xem?</h1>
         <div className="row justify-center my-10">
           {profiles.map((a, i) => (
@@ -126,8 +126,12 @@ export default function Auth() {
       <div className="relative">
         <Art
           hero
-          src={"/images/" + (forgot ? 9 : registering ? 5 : 0) + ".webp"}
+          src={"/images/" + (forgot ? "waves" : registering ? 5 : 0) + ".webp"}
         />
+        <div className="auth-caption">
+          <strong>MORIFLIX ORIGINAL</strong>
+          <h2>Chân trời đỏ</h2>Viễn tưởng　 •　 2026　 •　 4K
+        </div>
       </div>
       <form
         className="stack"
@@ -135,13 +139,23 @@ export default function Auth() {
         noValidate
       >
         <h1>{title}</h1>
-        <p>Chế độ demo • Dùng thông tin mẫu</p>
-        <input placeholder="Email" {...register("email")} />
+        <p>
+          {forgot
+            ? "Nhập email để thử khôi phục mật khẩu."
+            : registering
+              ? "Tạo hồ sơ để lưu lại phim yêu thích."
+              : "Chào mừng bạn trở lại MoriFlix."}{" "}
+          <small className="block">Chế độ demo • Dùng thông tin mẫu</small>
+        </p>
+        <label htmlFor="email">Email</label>
+        <input id="email" placeholder="Email" {...register("email")} />
         <strong>{errors.email?.message}</strong>
         {!forgot && (
           <>
+            <label htmlFor="password">Mật khẩu</label>
             <div className="flex">
               <input
+                id="password"
                 className="flex-1 min-w-0"
                 placeholder="Mật khẩu"
                 type={visible ? "text" : "password"}
@@ -158,7 +172,9 @@ export default function Auth() {
             <strong>{errors.password?.message}</strong>
             {registering ? (
               <>
+                <label htmlFor="confirmation">Xác nhận mật khẩu</label>
                 <input
+                  id="confirmation"
                   placeholder="Xác nhận mật khẩu"
                   type={visible ? "text" : "password"}
                   {...register("confirm")}

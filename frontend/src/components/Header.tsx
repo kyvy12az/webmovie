@@ -66,11 +66,11 @@ function SearchOverlay() {
     ...movies
       .filter((m) => matches(m, term))
       .slice(0, 4)
-      .map((m) => ["/movie/" + m.slug, m.title]),
+      .map((m) => ["/movie/" + m.slug, m.title, m.cover]),
     ...actors
       .filter((a) => normalize(a.name).includes(normalize(term)))
       .slice(0, 2)
-      .map((a) => ["/actor/" + a.slug, "Diễn viên • " + a.name]),
+      .map((a) => ["/actor/" + a.slug, "Diễn viên • " + a.name, a.image]),
   ];
   function go(url: string) {
     if (q.trim()) save([q, ...history.filter((h) => h !== q)].slice(0, 6), "");
@@ -110,12 +110,15 @@ function SearchOverlay() {
         ))}
       </div>
       <p>Gợi ý</p>
-      {list.map(([url, name], i) => (
+      {list.map(([url, name, image], i) => (
         <button
-          className={index === i ? "active" : ""}
+          className={index === i ? "suggestion active" : "suggestion"}
           key={url}
           onClick={() => go(url)}
         >
+          <span className="suggestion-image">
+            <Art src={image} />
+          </span>
           {name}
         </button>
       ))}
@@ -201,7 +204,8 @@ export default function Header() {
             className="ml-auto"
             onClick={() => useUIStore.setState({ search: true })}
           >
-            <Search />
+            <Search size={19} />
+            <span className="wide">Tìm kiếm</span>
           </button>
           <SearchOverlay />
           <div className="wide row">

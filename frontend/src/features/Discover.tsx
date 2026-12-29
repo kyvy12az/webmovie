@@ -57,7 +57,14 @@ export default function Discover() {
   const category =
     name === "genres" ? "genre" : name === "countries" ? "country" : null;
   return (
-    <section className="page">
+    <section className="page discover">
+      <strong>
+        {actor
+          ? "DIỄN VIÊN"
+          : name === "trending"
+            ? "BẢNG XẾP HẠNG"
+            : "THƯ VIỆN PHIM"}
+      </strong>
       {actor && (
         <div className="portrait">
           <Art src={actor.image} alt={actor.name} />
@@ -65,7 +72,7 @@ export default function Discover() {
       )}
       <h1>{actor?.name || links[name] || "Kết quả tìm kiếm"}</h1>
       {category && !params.get(category) && (
-        <div className="tiles">
+        <div className="tiles category-grid">
           {options(movies, category).map((g) => (
             <Link className="tile" key={g} href={url(category, g)}>
               <Art src={movies.find((m) => m[category] === g)!.cover} />
@@ -107,15 +114,41 @@ export default function Discover() {
       </div>
       {list.length > 0 && ["movies", "series", "anime"].includes(name) && (
         <Link className="tile strip" href={"/movie/" + list[0].slug}>
-          <Art src={list[0].cover} />
-          <b>{list[0].title}</b>
+          <Art wide src={list[0].cover} />
+          <b>
+            <small>NỔI BẬT TUẦN NÀY</small>
+            {list[0].title}
+            <span className="btn">Xem chi tiết →</span>
+          </b>
         </Link>
       )}
       <h2>
-        {list.length ? list.length + " phim" : "Không tìm thấy phim phù hợp"}
+        {list.length
+          ? (name === "trending" ? Math.min(10, list.length) : list.length) +
+            " phim"
+          : "Không tìm thấy phim phù hợp"}
       </h2>
-      <Grid items={list.slice(0, limit)} />
-      {list.length > limit && (
+      {name === "trending" && list.length ? (
+        <div className="top-list">
+          {list.slice(0, 10).map((m, i) => (
+            <Link key={m.slug} href={"/movie/" + m.slug}>
+              <em>{String(i + 1).padStart(2, "0")}</em>
+              <span className="tile">
+                <Art src={m.cover} />
+              </span>
+              <div>
+                <b>{m.title}</b>
+                <p>
+                  {m.genre} • {m.views.toLocaleString("vi-VN")} lượt xem
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <Grid items={list.slice(0, limit)} />
+      )}
+      {name !== "trending" && list.length > limit && (
         <Link
           scroll={false}
           className="btn my-8"

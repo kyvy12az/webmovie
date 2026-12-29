@@ -82,13 +82,13 @@ export function Hero({ items }: { items: MovieDetail[] }) {
       >
         {items.map((a, i) => (
           <SwiperSlide key={a.slug}>
-            <Art hero={!i} src={a.cover} />
+            <Art wide hero={!i} src={a.cover} />
           </SwiperSlide>
         ))}
       </Swiper>
       {trailer && <video autoPlay playsInline loop src={m.source.url} />}
       <div className="copy">
-        <strong>PHIM NỔI BẬT</strong>
+        <strong>MORIFLIX / PHIM NỔI BẬT</strong>
         <h1>{m.title.toUpperCase()}</h1>
         <Meta m={m} />
         <p>{m.description}</p>
@@ -105,7 +105,7 @@ export function Hero({ items }: { items: MovieDetail[] }) {
           {trailer ? <Volume2 /> : <VolumeX />}
         </button>
         <button
-          aria-label="Tạm dừng trình chiếu"
+          aria-label={paused ? "Tiếp tục trình chiếu" : "Tạm dừng trình chiếu"}
           onClick={() => {
             stop(!paused);
             play(false);
@@ -170,13 +170,19 @@ export default function Home() {
   return (
     <>
       <Hero items={movies.slice(0, 4)} />
-      <div className="pad">
+      <div className="pad home-content">
         <Rail
           title="Tiếp tục xem"
           history={watched}
           items={watched.map((h) => movies.find((m) => m.slug === h.slug)!)}
         />
-        <Rail title="Top 10 thịnh hành" rank items={top}>
+        <Rail
+          title={
+            ["Top 10 hôm nay", "Top 10 tuần này", "Top 10 tháng này"][period]
+          }
+          rank
+          items={top}
+        >
           <select
             aria-label="Thời gian"
             onChange={(e) => set(e.target.selectedIndex)}
@@ -188,9 +194,9 @@ export default function Home() {
         </Rail>
         <Rail title="Phim mới cập nhật" items={movies.slice(3, 15)} />
         <h2>Khám phá theo thể loại</h2>
-        <div className="tiles">
+        <div className="tiles genre-row">
           {options(movies, "genre")
-            .slice(0, 4)
+            .slice(0, 6)
             .map((g) => (
               <Link
                 className="tile"
@@ -202,9 +208,11 @@ export default function Home() {
               </Link>
             ))}
         </div>
-        {Object.entries(sections).map(([title, list]) => (
-          <Rail key={title} title={title} items={list.slice(0, 12)} />
-        ))}
+        <div className="collections">
+          {Object.entries(sections).map(([title, list]) => (
+            <Rail key={title} title={title} items={list.slice(0, 12)} />
+          ))}
+        </div>
         <footer>
           <Logo />
           <p>Beyond the Screen</p>

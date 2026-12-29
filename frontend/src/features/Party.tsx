@@ -37,7 +37,7 @@ export default function Party() {
     input("");
   }
   return (
-    <section className="page">
+    <section className="page party">
       <strong>XEM CHUNG • DEMO</strong>
       {p.endsWith("/create") ? (
         <form
@@ -63,6 +63,10 @@ export default function Party() {
           }}
         >
           <h1>Tạo phòng</h1>
+          <div className="tile">
+            <Art src={m.cover} />
+            <b>{m.title}</b>
+          </div>
           <input name="name" placeholder="Tên phòng" required />
           <select value={m.slug} onChange={(e) => set(e.target.value)}>
             {movies.map((a) => (
@@ -187,6 +191,7 @@ export default function Party() {
         </>
       ) : (
         <>
+          <strong>XEM CÙNG BẠN BÈ</strong>
           <h1>Phòng xem chung</h1>
           {roomId && <p>Không tìm thấy phòng trên thiết bị này.</p>}
           <div className="row my-6">

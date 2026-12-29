@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   useParams,
@@ -36,9 +37,14 @@ export default function Watch() {
         episode={ep}
         next={next ? () => router.push("?ep=" + next) : undefined}
       />
-      <h2>
-        {m.title} · Tập {ep}
-      </h2>
+      <div className="row justify-between">
+        <h2>
+          {m.title} · Tập {ep}
+        </h2>
+        <Link className="btn" href={"/watch-party/create?movie=" + m.slug}>
+          Xem cùng bạn bè
+        </Link>
+      </div>
       <Meta m={m} />
       <select aria-label="Máy chủ" onChange={(e) => set(e.target.value)}>
         <option>Server 1 • Demo</option>

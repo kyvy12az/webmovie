@@ -48,7 +48,7 @@ Trong trình phát, dùng Space hoặc K để phát và dừng, trái/phải đ
 - src/features chứa màn hình theo tính năng. src/components chứa header, thẻ phim, player, đồ thị, biểu đồ và UI dùng chung.
 - src/types khai báo mô hình. src/mocks tạo dữ liệu. src/services/api-client.ts cung cấp get, put, read. src/hooks/data.ts cung cấp truy vấn generic, invalidation và cache màu.
 - src/stores quản lý trạng thái trình phát, tài khoản, hồ sơ, cài đặt và giao diện. src/providers khởi tạo QueryClient, Motion và Sonner.
-- public/images, public/videos và public/subtitles chứa tài nguyên cục bộ. Ảnh minh họa được tạo riêng, không trích xuất từ Figma.
+- public/images, public/videos và public/subtitles chứa tài nguyên cục bộ. Ảnh nền, poster Chân trời đỏ và ảnh hậu trường được xuất từ thiết kế MoriFlix trên Figma. Các phim khác sử dụng ảnh minh họa.
 
 Sao chép .env.example thành .env.local nếu cần đổi cấu hình. NEXT_PUBLIC_USE_MOCK mặc định true. NEXT_PUBLIC_API_URL mặc định trong tệp mẫu là http://localhost:5000/api/v1. NEXT_PUBLIC_APP_NAME là tên dự kiến. Đặt NEXT_PUBLIC_SITE_URL thành URL triển khai để tạo canonical và sitemap.
 

@@ -41,7 +41,8 @@ export default function Library() {
   const favorites = movies.filter((m) => fav.includes(m.slug));
   const total = history.reduce((n, h) => n + h.time, 0);
   return (
-    <section className="page">
+    <section className="page library">
+      <strong>THƯ VIỆN CÁ NHÂN</strong>
       <h1>{links[page]}</h1>
       <div className="row my-6">
         {Object.keys(links)

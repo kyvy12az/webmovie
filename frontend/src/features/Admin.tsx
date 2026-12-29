@@ -242,9 +242,9 @@ export default function Admin() {
     <section className="admin split">
       <aside>
         <Logo />
-        {Object.entries(pages).map(([u, n]) => (
+        {Object.entries(pages).map(([u, n], i) => (
           <Link href={u} key={u} className={p === u ? "active" : ""}>
-            {n}
+            <span>0{i + 1}</span> {n}
           </Link>
         ))}
       </aside>

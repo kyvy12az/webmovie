@@ -133,8 +133,8 @@ export default function Detail() {
       <div className="hero detail" style={{ backgroundColor: color }}>
         <Art src={m.cover} hero />
         <div className="copy">
+          <strong>MORIFLIX　/　{m.original.toUpperCase()}</strong>
           <h1>{m.title.toUpperCase()}</h1>
-          <p>{m.original}</p>
           <Meta m={m} />
           <p>{m.description}</p>
           <div className="row">
@@ -167,7 +167,7 @@ export default function Detail() {
         </div>
       </div>
       <section className="pad">
-        <div className="row">
+        <div className="row film-tabs">
           {[
             "Tổng quan",
             "Danh sách tập",
@@ -184,6 +184,46 @@ export default function Detail() {
             </button>
           ))}
         </div>
+        {tab === 0 && m.slug === "chan-troi-do" && (
+          <section>
+            <h2>Hậu trường và trailer</h2>
+            <div className="tiles">
+              {[
+                "Minh • Phi hành gia",
+                "An • Kỹ sư",
+                "Trailer demo",
+                "Hành trình quay phim",
+              ].map((label, i) => {
+                const still = (
+                  <span className="tile">
+                    <Art
+                      src={
+                        [
+                          "/images/16.webp",
+                          "/images/17.webp",
+                          "/images/5.webp",
+                          "/images/waves.webp",
+                        ][i]
+                      }
+                    />
+                    <b>{label}</b>
+                  </span>
+                );
+                return i === 2 ? (
+                  <Dialog
+                    key={label}
+                    title="Trailer demo"
+                    trigger={<button className="still-play">{still}</button>}
+                  >
+                    <video controls autoPlay src={m.source.url} />
+                  </Dialog>
+                ) : (
+                  <div key={label}>{still}</div>
+                );
+              })}
+            </div>
+          </section>
+        )}
         {tab === 0 && (
           <div className="row my-6">
             <div className="portrait">

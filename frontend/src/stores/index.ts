@@ -5,8 +5,8 @@ export const useProfileStore = create(
   persist(
     () => ({
       profiles: [
-        { name: "Minh", avatar: 3 },
-        { name: "An", avatar: 7 },
+        { name: "Minh", avatar: 16 },
+        { name: "An", avatar: 17 },
         { name: "Gia đình", avatar: 4 },
       ] as Profile[],
       index: 0,

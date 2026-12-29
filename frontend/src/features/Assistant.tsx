@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { useData } from "@/hooks/data";
 import { recommend } from "@/services/ai.service";
+import { Art } from "@/components/common";
 import { Grid } from "@/components/Movies";
 import { Copy, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -20,16 +21,19 @@ export default function Assistant() {
   if (path === "/mood")
     return (
       <section className="page">
+        <strong>PHIM THEO TÂM TRẠNG</strong>
         <h1>Hôm nay bạn thấy thế nào?</h1>
-        <div className="row my-8">
+        <div className="moods my-8">
           {["Vui vẻ", "Buồn", "Lãng mạn", "Hồi hộp", "Thư giãn", "Tò mò"].map(
             (n, j) => (
               <button
                 key={n}
-                className={j === i ? "btn" : ""}
+                aria-pressed={j === i}
+                className="tile"
                 onClick={() => pick(j)}
               >
-                {n}
+                <Art src={"/images/" + [8, 1, 10, 6, 9, 0][j] + ".webp"} />
+                <b>{n}</b>
               </button>
             ),
           )}

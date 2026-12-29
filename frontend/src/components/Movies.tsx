@@ -101,7 +101,11 @@ export function Meta({ m }: { m: Film }) {
         <Star size={16} fill="currentColor" />
         {m.rating}
       </span>
-      {m.year} · {m.duration} phút <small>T16</small>
+      <span>{m.year}</span>
+      <span>
+        {Math.floor(m.duration / 60)} giờ {m.duration % 60} phút
+      </span>{" "}
+      <small>T16</small>
       <small>{m.source.quality}</small>
       {m.genre}
     </div>
@@ -186,7 +190,10 @@ export function MovieCard({ m }: { m: Film }) {
       >
         <Link className="absolute inset-0" href={"/movie/" + m.slug}>
           <Art src={m.poster} alt={m.title} />
-          <small>{m.source.quality}</small>
+          <span className="rating">
+            <Star size={13} fill="currentColor" />
+            {m.rating}
+          </span>
         </Link>
         {(over || pinned) && <Preview m={m} active={over} pin={pin} />}
       </div>
@@ -194,14 +201,10 @@ export function MovieCard({ m }: { m: Film }) {
         <Link className="truncate" href={"/movie/" + m.slug}>
           {m.title}
         </Link>
-        <span className="rating">
-          <Star size={13} fill="currentColor" />
-          {m.rating}
-        </span>
       </div>
-      <p>{m.original}</p>
+      <span className="sr-only">{m.original}</span>
       <small>
-        {m.year} · {m.genre}
+        {m.year} • {m.genre}
       </small>
       <Dialog
         open={open}

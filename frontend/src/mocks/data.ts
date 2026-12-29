@@ -72,13 +72,13 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
     country: i === 17 ? "Nhật Bản" : countries[j],
     genre: genres[j],
     year: 2026 - (i % 3) - p,
-    rating: +(9.2 - ((i * 7) % 29) / 10).toFixed(1),
-    duration: 95 + (i % 23),
+    rating: i === 0 ? 8.9 : +(9.2 - ((i * 7) % 29) / 10).toFixed(1),
+    duration: i === 0 ? 136 : 95 + (i % 23),
     views: 840000 - i * 8723,
     language: i % 3 ? "Vietsub" : "Thuyết minh",
     status:
       i >= 58 ? "Sắp chiếu" : type === "series" ? "Đang chiếu" : "Hoàn tất",
-    poster: "/images/" + (j || 12) + ".webp",
+    poster: "/images/" + (j || "horizon") + ".webp",
     cover: "/images/" + j + ".webp",
     source: { url: "/videos/demo.mp4", quality: i % 2 ? "HD" : "4K" },
     subtitles: [{ url: "/subtitles/vi.vtt", label: "Tiếng Việt" }],
@@ -86,7 +86,7 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
     cast: [actors[j].slug, actors[(j + 4) % 20].slug],
     director: actors[(j + 7) % 20].name,
     description: !j
-      ? "Một phi hành gia lần theo tín hiệu bí ẩn từ hành tinh đỏ, nơi bí mật về sự biến mất của cả phi hành đoàn đang chờ được giải mã."
+      ? "Một tín hiệu từ rìa hệ Mặt Trời đưa phi hành gia Minh trở lại nơi anh từng mất liên lạc với em gái mười năm trước."
       : [
           "",
           "Hai người bạn cũ gặp lại dưới cơn mưa cuối cùng trước khi khu phố bị phá dỡ.",
@@ -112,7 +112,7 @@ export const seed = {
   actors,
   favorites: [movies[1].slug],
   playlists: [{ name: "Cuối tuần", movies: [movies[4].slug] }] as Playlist[],
-  history: [5, 4, 3, 11].map((j, i) => ({
+  history: [5, 1, 3, 2].map((j, i) => ({
     slug: movies[j].slug,
     time: 8 + i * 5,
     duration: 36,

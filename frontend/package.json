@@ -1,0 +1,50 @@
+{
+  "name": "moriflix",
+  "packageManager": "pnpm@11.25.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "motion": "latest",
+    "gsap": "latest",
+    "swiper": "latest",
+    "lucide-react": "latest",
+    "radix-ui": "latest",
+    "zustand": "latest",
+    "@tanstack/react-query": "latest",
+    "react-hook-form": "latest",
+    "zod": "latest",
+    "@hookform/resolvers": "latest",
+    "hls.js": "latest",
+    "recharts": "latest",
+    "@xyflow/react": "latest",
+    "node-vibrant": "latest",
+    "clsx": "latest",
+    "tailwind-merge": "latest",
+    "date-fns": "latest",
+    "sonner": "latest",
+    "@fontsource-variable/inter": "latest",
+    "@fontsource/be-vietnam-pro": "latest",
+    "class-variance-authority": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/node": "latest",
+    "tailwindcss": "latest",
+    "@tailwindcss/postcss": "latest",
+    "postcss": "latest",
+    "prettier": "latest",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "latest",
+    "@playwright/test": "latest"
+  }
+}

@@ -1,0 +1,192 @@
+"use client";
+import { signIn } from "@/services/auth.service";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
+import { Art } from "@/components/common";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useAuthStore, useProfileStore } from "@/stores";
+export function Edit({ index }: { index?: number }) {
+  const { profiles } = useProfileStore(),
+    [open, show] = useState(false),
+    [name, set] = useState(index === undefined ? "" : profiles[index].name),
+    [avatar, pick] = useState(index === undefined ? 1 : profiles[index].avatar);
+  return (
+    <Dialog
+      open={open}
+      change={show}
+      title="Hồ sơ"
+      trigger={
+        <button>{index === undefined ? "Thêm hồ sơ" : "Chỉnh sửa"}</button>
+      }
+    >
+      <input
+        aria-label="Tên"
+        value={name}
+        onChange={(e) => set(e.target.value)}
+      />
+      <div className="row">
+        {[1, 2, 3, 4, 7, 10, 12, 14].map((a) => (
+          <button
+            key={a}
+            className={"avatar " + (avatar === a ? "selected" : "")}
+            onClick={() => pick(a)}
+          >
+            <Art alt={"Ảnh " + a} src={"/images/" + a + ".webp"} />
+          </button>
+        ))}
+      </div>
+      <button
+        className="btn"
+        disabled={!name.trim()}
+        onClick={() => {
+          const list = [...profiles];
+          list[index ?? profiles.length] = { name, avatar };
+          useProfileStore.setState({ profiles: list });
+          show(false);
+          toast.success("Đã lưu hồ sơ");
+        }}
+      >
+        Lưu
+      </button>
+    </Dialog>
+  );
+}
+export default function Auth() {
+  const path = usePathname(),
+    router = useRouter(),
+    registering = path === "/register",
+    forgot = path === "/forgot-password",
+    title = forgot
+      ? "Quên mật khẩu"
+      : registering
+        ? "Tạo tài khoản"
+        : "Đăng nhập",
+    [visible, toggle] = useState(false),
+    profiles = useProfileStore((s) => s.profiles);
+  const schema = z
+    .object({
+      email: z.string().email("Email không hợp lệ"),
+      password: forgot
+        ? z.string().optional()
+        : z.string().min(8, "Cần ít nhất 8 ký tự"),
+      confirm: z.string().optional(),
+      remember: z.boolean().optional(),
+    })
+    .refine((v) => !registering || v.confirm === v.password, {
+      path: ["confirm"],
+      message: "Mật khẩu không khớp",
+    });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(schema) });
+  async function login(email: string, remember = false) {
+    if (forgot) {
+      toast.info("Demo • Không gửi email thật");
+      return;
+    }
+    await signIn(email, remember);
+    useAuthStore.setState({ email });
+    router.push("/profiles");
+  }
+  if (path === "/profiles")
+    return (
+      <section className="page text-center mt-20">
+        <h1>Ai đang xem?</h1>
+        <div className="row justify-center my-10">
+          {profiles.map((a, i) => (
+            <div key={i + a.name}>
+              <button
+                className="portrait"
+                onClick={() => {
+                  useProfileStore.setState({ index: i });
+                  router.push("/home");
+                }}
+              >
+                <Art src={"/images/" + a.avatar + ".webp"} alt={a.name} />
+              </button>
+              <p>{a.name}</p>
+              <Edit index={i} />
+            </div>
+          ))}
+          <Edit />
+        </div>
+      </section>
+    );
+  return (
+    <section className="auth">
+      <div className="relative">
+        <Art
+          hero
+          src={"/images/" + (forgot ? 9 : registering ? 5 : 0) + ".webp"}
+        />
+      </div>
+      <form
+        className="stack"
+        onSubmit={handleSubmit((v) => login(v.email, v.remember))}
+        noValidate
+      >
+        <h1>{title}</h1>
+        <p>Chế độ demo • Dùng thông tin mẫu</p>
+        <input placeholder="Email" {...register("email")} />
+        <strong>{errors.email?.message}</strong>
+        {!forgot && (
+          <>
+            <div className="flex">
+              <input
+                className="flex-1 min-w-0"
+                placeholder="Mật khẩu"
+                type={visible ? "text" : "password"}
+                {...register("password")}
+              />
+              <button
+                aria-label="Hiện mật khẩu"
+                type="button"
+                onClick={() => toggle(!visible)}
+              >
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+            <strong>{errors.password?.message}</strong>
+            {registering ? (
+              <>
+                <input
+                  placeholder="Xác nhận mật khẩu"
+                  type={visible ? "text" : "password"}
+                  {...register("confirm")}
+                />
+                <strong>{errors.confirm?.message}</strong>
+              </>
+            ) : (
+              <div className="row justify-between">
+                <label>
+                  <input type="checkbox" {...register("remember")} /> Ghi nhớ
+                </label>
+                <Link href="/forgot-password">Quên mật khẩu?</Link>
+              </div>
+            )}
+          </>
+        )}
+        <Button disabled={isSubmitting}>
+          {isSubmitting ? "Đang xử lý…" : forgot ? "Gửi liên kết" : title}
+        </Button>
+        {!forgot && (
+          <button type="button" onClick={() => login("demo@example.com")}>
+            Google • Demo
+          </button>
+        )}
+        <Link href={registering || forgot ? "/login" : "/register"}>
+          {registering || forgot ? "Đăng nhập" : "Tạo tài khoản"}
+        </Link>
+      </form>
+    </section>
+  );
+}

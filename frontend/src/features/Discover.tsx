@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import {
   usePathname,
@@ -19,6 +20,7 @@ import {
 } from "@/services/search.service";
 import Loading from "@/app/loading";
 export default function Discover() {
+  const [period, setPeriod] = useState(0);
   const path = usePathname(),
     name = path.slice(1),
     params = useSearchParams(),
@@ -49,7 +51,11 @@ export default function Discover() {
     )
     .sort((a, b) =>
       sort === "views"
-        ? b.views - a.views
+        ? name !== "trending" || !period
+          ? b.views - a.views
+          : period === 1
+            ? b.views * b.rating - a.views * a.rating
+            : b.views * (b.year - 2020) - a.views * (a.year - 2020)
         : sort === "rating"
           ? b.rating - a.rating
           : b.year - a.year,
@@ -58,19 +64,41 @@ export default function Discover() {
     name === "genres" ? "genre" : name === "countries" ? "country" : null;
   return (
     <section className="page discover">
-      <strong>
-        {actor
-          ? "DIỄN VIÊN"
-          : name === "trending"
-            ? "BẢNG XẾP HẠNG"
-            : "THƯ VIỆN PHIM"}
-      </strong>
-      {actor && (
-        <div className="portrait">
-          <Art src={actor.image} alt={actor.name} />
-        </div>
+      {actor ? (
+        <section className="actor-bio">
+          <div className="portrait">
+            <Art hero src={actor.image} alt={actor.name} />
+          </div>
+          <div>
+            <strong>DIỄN VIÊN</strong>
+            <h1>{actor.name}</h1>
+            <p>
+              {movies.filter((m) => m.cast.includes(actor.slug)).length} phim
+              trên MoriFlix
+            </p>
+            <p>
+              {actor.slug === "minh-anh"
+                ? "Minh Anh vào vai một phi hành gia đi tìm em gái trong Chân trời đỏ. Vai diễn đưa khán giả từ Trái Đất đến rìa hệ Mặt Trời."
+                : "Góp mặt trong " +
+                  movies
+                    .filter((m) => m.cast.includes(actor.slug))
+                    .slice(0, 3)
+                    .map((m) => m.title)
+                    .join(", ")}
+            </p>
+            <a className="btn" href="#filmography">
+              Xem phim đã tham gia
+            </a>
+          </div>
+        </section>
+      ) : (
+        <>
+          <strong>
+            {name === "trending" ? "BẢNG XẾP HẠNG" : "THƯ VIỆN PHIM"}
+          </strong>
+          <h1>{links[name] || "Kết quả tìm kiếm"}</h1>
+        </>
       )}
-      <h1>{actor?.name || links[name] || "Kết quả tìm kiếm"}</h1>
       {category && !params.get(category) && (
         <div className="tiles category-grid">
           {options(movies, category).map((g) => (
@@ -87,7 +115,23 @@ export default function Discover() {
           <button className="btn">Tìm kiếm</button>
         </form>
       )}
-      <div className="row my-6">
+      {name === "trending" && (
+        <div className="row film-tabs">
+          {["Hôm nay", "Tuần này", "Tháng này"].map((s, i) => (
+            <button
+              key={s}
+              className={period === i ? "btn" : ""}
+              onClick={() => {
+                setPeriod(i);
+                router.replace(url("sort", "views"));
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="row my-6" id="filmography">
         {keys.map((k) => (
           <select
             aria-label={filters[k]}
@@ -112,21 +156,28 @@ export default function Discover() {
         </select>
         <Link href={path}>Đặt lại</Link>
       </div>
-      {list.length > 0 && ["movies", "series", "anime"].includes(name) && (
-        <Link className="tile strip" href={"/movie/" + list[0].slug}>
-          <Art wide src={list[0].cover} />
-          <b>
-            <small>NỔI BẬT TUẦN NÀY</small>
-            {list[0].title}
-            <span className="btn">Xem chi tiết →</span>
-          </b>
-        </Link>
-      )}
+      {list.length > 0 &&
+        ["movies", "series", "anime", "search"].includes(name) && (
+          <Link className="tile strip" href={"/watch/" + list[0].slug}>
+            <Art wide src={list[0].cover} />
+            <b>
+              <small>
+                {name === "search"
+                  ? "KẾT QUẢ PHÙ HỢP NHẤT"
+                  : "NỔI BẬT TUẦN NÀY"}
+              </small>
+              {list[0].title}
+              <span className="btn">▶　Xem ngay</span>
+            </b>
+          </Link>
+        )}
       <h2>
-        {list.length
-          ? (name === "trending" ? Math.min(10, list.length) : list.length) +
-            " phim"
-          : "Không tìm thấy phim phù hợp"}
+        {actor
+          ? "Phim có " + actor.name
+          : list.length
+            ? (name === "trending" ? Math.min(10, list.length) : list.length) +
+              " phim"
+            : "Không tìm thấy phim phù hợp"}
       </h2>
       {name === "trending" && list.length ? (
         <div className="top-list">

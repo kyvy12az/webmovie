@@ -65,11 +65,11 @@ function SearchOverlay() {
   const list = [
     ...movies
       .filter((m) => matches(m, term))
-      .slice(0, 4)
+      .slice(0, term ? 4 : 3)
       .map((m) => ["/movie/" + m.slug, m.title, m.cover]),
     ...actors
       .filter((a) => normalize(a.name).includes(normalize(term)))
-      .slice(0, 2)
+      .slice(0, term ? 2 : 0)
       .map((a) => ["/actor/" + a.slug, "Diễn viên • " + a.name, a.image]),
   ];
   function go(url: string) {
@@ -109,7 +109,7 @@ function SearchOverlay() {
           </button>
         ))}
       </div>
-      <p>Gợi ý</p>
+      <p>{term ? "Gợi ý" : "Đang được tìm kiếm"}</p>
       {list.map(([url, name, image], i) => (
         <button
           className={index === i ? "suggestion active" : "suggestion"}
@@ -163,12 +163,11 @@ export default function Header() {
       {["/", "/login", "/register", "/forgot-password", "/profiles"].includes(
         p,
       ) ? (
-        <Link
-          className="btn secondary ml-auto"
-          href={p === "/login" ? "/register" : "/login"}
-        >
-          {p === "/login" ? "Đăng ký" : "Đăng nhập"}
-        </Link>
+        p !== "/" ? null : (
+          <Link className="btn secondary ml-auto" href="/login">
+            Đăng nhập
+          </Link>
+        )
       ) : (
         <>
           <nav>

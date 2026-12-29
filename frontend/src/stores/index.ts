@@ -8,6 +8,7 @@ export const useProfileStore = create(
         { name: "Minh", avatar: 16 },
         { name: "An", avatar: 17 },
         { name: "Gia đình", avatar: 4 },
+        { name: "Trẻ em", avatar: 13 },
       ] as Profile[],
       index: 0,
     }),

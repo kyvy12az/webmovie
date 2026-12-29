@@ -26,6 +26,7 @@ export default function Party() {
     [text, input] = useState(""),
     [mic, setMic] = useState(false),
     [cam, setCam] = useState(false),
+    [members, showMembers] = useState(false),
     [emoji, setEmoji] = useState(false),
     [msgs, post] = useState<ChatMessage[]>([]),
     chat = useWatchPartyStore((s) => s.chat);
@@ -38,7 +39,6 @@ export default function Party() {
   }
   return (
     <section className="page party">
-      <strong>XEM CHUNG • DEMO</strong>
       {p.endsWith("/create") ? (
         <form
           className="stack"
@@ -67,8 +67,14 @@ export default function Party() {
             <Art src={m.cover} />
             <b>{m.title}</b>
           </div>
-          <input name="name" placeholder="Tên phòng" required />
-          <select value={m.slug} onChange={(e) => set(e.target.value)}>
+          <label htmlFor="room-title">Tên phòng</label>
+          <input id="room-title" name="name" placeholder="Tên phòng" required />
+          <label htmlFor="film">Phim sẽ xem</label>
+          <select
+            id="film"
+            value={m.slug}
+            onChange={(e) => set(e.target.value)}
+          >
             {movies.map((a) => (
               <option key={a.slug} value={a.slug}>
                 {a.title}
@@ -112,14 +118,15 @@ export default function Party() {
         </form>
       ) : room ? (
         <>
-          <h1>{room.name}</h1>
-          <p>
-            Chủ phòng • {room.members[0].name} · Đồng bộ mô phỏng · Điều khiển •{" "}
-            {room.control}
-          </p>
-          <div className={chat ? "room" : ""}>
+          <div className={chat ? "room" : "solo-room"}>
             <div>
               <Player key={room.id} m={m} episode={room.episode} />
+              <h1>{room.name}</h1>
+              <p>
+                Chủ phòng • {room.members[0].name} · Đồng bộ mô phỏng · Điều
+                khiển • {room.control}
+              </p>
+
               <div className="row my-5">
                 <button onClick={() => setMic(!mic)}>
                   <Mic /> {mic ? "Bật" : "Tắt"}
@@ -145,21 +152,64 @@ export default function Party() {
               </div>
             </div>
             {chat && (
-              <div className="panel">
-                <h2>Trò chuyện</h2>
-                {room.members.map((a) => (
-                  <p key={a.name}>{a.name} · Chủ phòng</p>
-                ))}
-                {msgs.map((a, i) => (
-                  <p key={i}>
-                    {a.from} • {a.text}
-                  </p>
-                ))}
+              <div className="panel party-chat">
+                <div className="film-tabs row">
+                  <button
+                    className={!members ? "btn" : ""}
+                    onClick={() => showMembers(false)}
+                  >
+                    Trò chuyện
+                  </button>
+                  <button
+                    className={members ? "btn" : ""}
+                    onClick={() => showMembers(true)}
+                  >
+                    Thành viên · {room.members.length}
+                  </button>
+                </div>
+                <div className="messages">
+                  {members ? (
+                    room.members.map((a) => (
+                      <p key={a.name}>
+                        {a.name}
+                        {a.host ? " · Chủ phòng" : ""}
+                      </p>
+                    ))
+                  ) : (
+                    <>
+                      {room.id === "MORI0" &&
+                        [
+                          "Mọi người nghe rõ không?",
+                          "Rõ rồi nha!",
+                          "Cảnh này đẹp quá.",
+                        ].map((s, i) => (
+                          <div className="row" key={s}>
+                            <span className="avatar">
+                              <Art
+                                src={"/images/" + [16, 17, 3][i] + ".webp"}
+                              />
+                            </span>
+                            <p>
+                              <b>{["Minh", "An", "Đạt"][i]}</b>
+                              <br />
+                              {s}
+                            </p>
+                          </div>
+                        ))}
+                      {msgs.map((a, i) => (
+                        <p key={i}>
+                          {a.from} • {a.text}
+                        </p>
+                      ))}
+                    </>
+                  )}
+                </div>
                 <form
                   className="row"
                   onSubmit={(e) => {
                     e.preventDefault();
                     send(text);
+                    showMembers(false);
                   }}
                 >
                   <input
@@ -213,6 +263,7 @@ export default function Party() {
               Tham gia
             </button>
           </div>
+          <h2>Phòng đang mở</h2>
           <div className="tiles">
             {rooms.map((r) => (
               <Link key={r.id} href={"/watch-party/" + r.id}>
@@ -222,12 +273,14 @@ export default function Party() {
                       movies.find((a) => a.slug === r.slug)?.cover || m.cover
                     }
                   />
-                  <b>{r.name}</b>
+                  <b>●　{r.members.length} đang xem</b>
                   <span className="avatar z-10 ml-3 top-3">
                     <Art src="/images/3.webp" alt={r.members[0].name} />
                   </span>
                 </div>
                 <p>
+                  <b>{r.name}</b>
+                  <br />
                   {r.private ? "Riêng tư" : "Công khai"} · {r.members.length}/
                   {r.limit} · Đang xem
                 </p>

@@ -88,7 +88,7 @@ export function Hero({ items }: { items: MovieDetail[] }) {
       </Swiper>
       {trailer && <video autoPlay playsInline loop src={m.source.url} />}
       <div className="copy">
-        <strong>MORIFLIX / PHIM NỔI BẬT</strong>
+        <strong>MORIFLIX　/　PHIM NỔI BẬT</strong>
         <h1>{m.title.toUpperCase()}</h1>
         <Meta m={m} />
         <p>{m.description}</p>
@@ -192,7 +192,7 @@ export default function Home() {
             <option>Tháng này</option>
           </select>
         </Rail>
-        <Rail title="Phim mới cập nhật" items={movies.slice(3, 15)} />
+        <Rail title="Phim mới cập nhật" items={movies.slice(4, 16)} />
         <h2>Khám phá theo thể loại</h2>
         <div className="tiles genre-row">
           {options(movies, "genre")

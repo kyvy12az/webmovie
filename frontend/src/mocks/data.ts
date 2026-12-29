@@ -40,11 +40,16 @@ export const actors =
       name,
       slug: slugify(name),
       image:
-        "/images/" +
-        [3, 1, 2, 10, 3, 7, 8, 7, 11, 14, 10, 11, 12, 2, 14, 15, 8, 1, 10, 11][
-          i
-        ] +
-        ".webp",
+        i === 0
+          ? "/images/16.webp"
+          : i === 1
+            ? "/images/17.webp"
+            : "/images/" +
+              [
+                3, 1, 2, 10, 3, 7, 8, 7, 11, 14, 10, 11, 12, 2, 14, 15, 8, 1,
+                10, 11,
+              ][i] +
+              ".webp",
     }));
 export function seasons(n: number, count: number) {
   return Array.from({ length: n }, (_, j) => ({
@@ -110,14 +115,24 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
 export const seed = {
   movies,
   actors,
-  favorites: [movies[1].slug],
-  playlists: [{ name: "Cuối tuần", movies: [movies[4].slug] }] as Playlist[],
-  history: [5, 1, 3, 2].map((j, i) => ({
+  favorites: movies.slice(1, 13).map((m) => m.slug),
+  playlists: [
+    "Cuối tuần ở nhà",
+    "Phim cho hai người",
+    "Đêm không ngủ",
+    "Muốn xem",
+    "Đi tìm tương lai",
+    "Một chút bình yên",
+  ].map((name, i) => ({
+    name,
+    movies: movies.slice(i * 2, i * 2 + 3).map((m) => m.slug),
+  })) as Playlist[],
+  history: [5, 1, 3, 2, 4, 7, 8, 9].map((j, i) => ({
     slug: movies[j].slug,
-    time: 8 + i * 5,
+    time: 8 + (i % 4) * 5,
     duration: 36,
     episode: "1-1",
-    date: Date.UTC(2026, 11, 20 + i),
+    date: Date.now() - Math.floor(i / 4) * 86400000,
   })) as WatchHistory[],
   comments: [
     {
@@ -146,9 +161,25 @@ export const seed = {
     limit: 8,
     private: i === 3,
     control: "Mọi người",
-    members: [{ name: actors[i].name, host: true }],
+    members:
+      i === 0
+        ? [
+            { name: "Minh", host: true },
+            { name: "An", host: false },
+            { name: "Đạt", host: false },
+          ]
+        : [{ name: actors[i].name, host: true }],
   })) as WatchRoom[],
   searches: [] as string[],
-  chats: [[]] as AIMessage[][],
+  chats: [
+    [
+      { from: "Bạn", text: "Mình muốn xem phim nhẹ nhàng, dưới 2 tiếng." },
+      {
+        from: "Mori",
+        text: "Ba phim này đều dưới 2 tiếng. Nếu thích không khí mùa hè, hãy bắt đầu với Hẹn nhau trên đảo.",
+        movies: [movies[1].slug, movies[4].slug, movies[8].slug],
+      },
+    ],
+  ] as AIMessage[][],
 };
 export type DB = typeof seed;

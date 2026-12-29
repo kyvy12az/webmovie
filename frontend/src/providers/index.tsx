@@ -26,7 +26,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       <MotionConfig reducedMotion="user">
         <Suspense fallback={<Loading />}>
-          {!p.startsWith("/admin") && <Header />}
+          {!p.startsWith("/admin") &&
+            !p.startsWith("/watch/") &&
+            !/^\/watch-party\/(?!create$).+/.test(p) && <Header />}
           <motion.main
             key={p}
             initial={{ opacity: 0.96 }}

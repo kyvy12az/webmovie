@@ -203,7 +203,7 @@ export default function Player({
       <video
         ref={video}
         playsInline
-        poster={m.cover}
+        poster={m.slug === "chan-troi-do" ? "/images/5.webp" : m.cover}
         onClick={toggle}
         onPlay={() => {
           play(true);

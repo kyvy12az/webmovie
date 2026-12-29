@@ -4,6 +4,7 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "swiper/css";
 import "swiper/css/effect-fade";
 import "./globals.css";
+import "./screens.css";
 import Providers from "@/providers";
 const inter = local({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",

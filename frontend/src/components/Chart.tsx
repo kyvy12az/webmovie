@@ -15,6 +15,27 @@ export default function Chart({
   data: { name: string; value: number }[];
   title: string;
 }) {
+  if (title.startsWith("Thể loại")) {
+    const total = data.reduce((sum, d) => sum + d.value, 0);
+    return (
+      <div className="panel genres-report">
+        <h2>{title}</h2>
+        {[...data]
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 4)
+          .map((d) => (
+            <div key={d.name}>
+              <div className="row justify-between">
+                {d.name}
+                <span>{Math.round((d.value * 100) / total)}%</span>
+              </div>
+              <progress aria-label={d.name} value={d.value} max={total} />
+            </div>
+          ))}
+        {!total && <p>Chưa có phim yêu thích.</p>}
+      </div>
+    );
+  }
   return (
     <div className="panel min-w-0 overflow-hidden">
       <h2>{title}</h2>

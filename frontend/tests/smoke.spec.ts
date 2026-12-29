@@ -89,7 +89,9 @@ test("library, search, auth, player, admin", async ({ page }) => {
     .getByPlaceholder("Nhập tên phim hoặc diễn viên")
     .fill("chan troi do");
   await page.keyboard.press("Enter");
+  await page.waitForURL("**/search?q=*");
   await page.locator("article a").first().click();
+  await page.waitForURL("**/movie/chan-troi-do");
   await page.locator('main button[aria-label="Yêu thích"]').first().click();
   await page
     .locator('main button[aria-label="Thêm vào danh sách"]')
@@ -97,6 +99,7 @@ test("library, search, auth, player, admin", async ({ page }) => {
     .click();
   await page.getByPlaceholder("Tên danh sách").fill("Test");
   await page.getByText("Tạo mới").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   await expect(
     page.locator('main button[aria-label="Yêu thích"]').first(),

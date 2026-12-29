@@ -30,7 +30,10 @@ export default function Watch() {
     ep = eps.find((v) => v === q.get("ep")) || eps[0],
     next = eps[eps.indexOf(ep) + 1];
   return (
-    <section className="page">
+    <section className="page screening">
+      <Link className="back-film" href={"/movie/" + slug}>
+        ←　{m.title}
+      </Link>
       <Player
         key={ep + server}
         m={m}

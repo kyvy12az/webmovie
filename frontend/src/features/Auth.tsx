@@ -23,7 +23,15 @@ export function Edit({ index }: { index?: number }) {
       change={show}
       title="Hồ sơ"
       trigger={
-        <button>{index === undefined ? "Thêm hồ sơ" : "Chỉnh sửa"}</button>
+        <button className={index === undefined ? "add-profile" : ""}>
+          {index === undefined ? (
+            <>
+              <span aria-hidden>＋</span>Thêm hồ sơ
+            </>
+          ) : (
+            "Chỉnh sửa"
+          )}
+        </button>
       }
     >
       <input
@@ -68,10 +76,14 @@ export default function Auth() {
       : registering
         ? "Tạo tài khoản"
         : "Đăng nhập",
+    [manage, setManage] = useState(false),
     [visible, toggle] = useState(false),
     profiles = useProfileStore((s) => s.profiles);
   const schema = z
     .object({
+      displayName: registering
+        ? z.string().trim().min(1, "Nhập họ và tên")
+        : z.string().optional(),
       email: z.string().email("Email không hợp lệ"),
       password: forgot
         ? z.string().optional()
@@ -114,11 +126,14 @@ export default function Auth() {
                 <Art src={"/images/" + a.avatar + ".webp"} alt={a.name} />
               </button>
               <p>{a.name}</p>
-              <Edit index={i} />
+              {manage && <Edit index={i} />}
             </div>
           ))}
           <Edit />
         </div>
+        <button onClick={() => setManage(!manage)}>
+          {manage ? "Xong" : "Quản lý hồ sơ"}
+        </button>
       </section>
     );
   return (
@@ -135,7 +150,14 @@ export default function Auth() {
       </div>
       <form
         className="stack"
-        onSubmit={handleSubmit((v) => login(v.email, v.remember))}
+        onSubmit={handleSubmit(async (v) => {
+          await login(v.email, v.remember);
+          if (registering && v.displayName)
+            useProfileStore.setState((s) => ({
+              profiles: [...s.profiles, { name: v.displayName!, avatar: 16 }],
+              index: s.profiles.length,
+            }));
+        })}
         noValidate
       >
         <h1>{title}</h1>
@@ -147,6 +169,18 @@ export default function Auth() {
               : "Chào mừng bạn trở lại MoriFlix."}{" "}
           <small className="block">Chế độ demo • Dùng thông tin mẫu</small>
         </p>
+        {registering && (
+          <>
+            <label htmlFor="fullname">Họ và tên</label>
+            <input
+              id="fullname"
+              autoComplete="name"
+              placeholder="Tên hiển thị"
+              {...register("displayName")}
+            />
+            <strong>{errors.displayName?.message}</strong>
+          </>
+        )}
         <label htmlFor="email">Email</label>
         <input id="email" placeholder="Email" {...register("email")} />
         <strong>{errors.email?.message}</strong>

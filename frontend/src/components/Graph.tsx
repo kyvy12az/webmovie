@@ -19,70 +19,78 @@ export default function Graph() {
     "ho-den",
   ].flatMap((slug) => movies.filter((a) => a.slug === slug));
   if (!items.length) return null;
+  if (mode === 0) items.sort((a, b) => a.year - b.year);
   const nodes = items.map((a, i) => ({
     id: a.slug,
+    className: a.slug === id ? "current-movie" : "",
     position: {
-      x:
-        (mode === 0
-          ? 2026 - a.year
-          : mode === 1
-            ? [0, 1, 2, 1, 3, 4][i]
-            : i % 3) * 240,
+      x: (mode === 0 ? i : mode === 1 ? [0, 1, 2, 1, 3, 4][i] : i % 3) * 300,
       y:
         mode === 0
-          ? i * 170
+          ? 0
           : mode === 1
             ? i === 3
-              ? 235
+              ? 365
               : 0
-            : Math.floor(i / 3) * 310,
+            : Math.floor(i / 3) * 365,
     },
     data: {
       label: (
         <>
-          <div className="tile">
-            <Art src={a.cover} />
+          <div className="poster">
+            <Art src={a.poster} />
           </div>
           {a.title} · {a.year}
         </>
       ),
     },
   }));
-  const edges = [
-    [0, 1],
-    [1, 2],
-    [0, 3],
-    [2, 4],
-    [4, 5],
-  ].flatMap(([a, b], i) =>
-    nodes[b]
-      ? [
-          {
-            id: String(i),
-            source: nodes[a].id,
-            target: nodes[b].id,
-            label:
-              mode === 2
-                ? "Phi hành đoàn"
-                : [
-                    "Phần sau",
-                    "Phần sau",
-                    "Ngoại truyện",
-                    "Cùng vũ trụ",
-                    "Tiền truyện",
-                  ][i],
-            animated: true,
-          },
-        ]
-      : [],
-  );
+  const edges =
+    mode === 0
+      ? nodes
+          .slice(1)
+          .map((n, i) => ({ id: String(i), source: nodes[i].id, target: n.id }))
+      : [
+          [0, 1],
+          [1, 2],
+          [0, 3],
+          [2, 4],
+          [4, 5],
+        ].flatMap(([a, b], i) =>
+          nodes[b]
+            ? [
+                {
+                  id: String(i),
+                  source: nodes[a].id,
+                  target: nodes[b].id,
+                  label:
+                    mode === 2
+                      ? "Phi hành đoàn"
+                      : [
+                          "Phần sau",
+                          "Phần sau",
+                          "Ngoại truyện",
+                          "Cùng vũ trụ",
+                          "Tiền truyện",
+                        ][i],
+                  animated: true,
+                },
+              ]
+            : [],
+        );
   return (
     <>
-      <select className="my-4" onChange={(e) => set(e.target.selectedIndex)}>
-        <option>Thứ tự phát hành</option>
-        <option>Cốt truyện</option>
-        <option>Nhân vật</option>
-      </select>
+      <div className="film-tabs row">
+        {["Thứ tự phát hành", "Cốt truyện", "Nhân vật"].map((label, i) => (
+          <button
+            className={mode === i ? "btn" : ""}
+            key={label}
+            onClick={() => set(i)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="h-[58vh]">
         <ReactFlow
           key={mode}
@@ -94,8 +102,8 @@ export default function Graph() {
           onNodeClick={(_, n) => pick(n.id)}
         >
           <Controls />
-          <MiniMap />
-          <Background />
+          {mode !== 0 && <MiniMap />}
+          {mode !== 0 && <Background />}
         </ReactFlow>
       </div>
       {m && (

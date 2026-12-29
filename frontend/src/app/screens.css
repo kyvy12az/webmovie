@@ -1,0 +1,574 @@
+/* Screen-specific compositions, sharing the global controls and palette. */
+.profiles .row {
+  align-items: flex-start;
+  gap: clamp(14px, 2.8vw, 46px);
+}
+.profiles .add-profile {
+  display: grid;
+  background: transparent;
+  padding: 0;
+  gap: 16px;
+  font-size: 18px;
+}
+.add-profile span {
+  display: grid;
+  place-items: center;
+  width: clamp(110px, 12vw, 180px);
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: var(--surface);
+  font-size: 64px;
+  color: var(--sub);
+}
+.add-profile:hover span {
+  color: white;
+  background: var(--border);
+}
+.auth form:has(#fullname) {
+  gap: 8px;
+  padding-block: 68px 34px;
+}
+.auth form:has(#fullname) input {
+  min-height: 48px;
+}
+.auth form a {
+  color: var(--primary);
+}
+.auth form > a {
+  text-align: center;
+}
+.page:not(.screening, .party, .profiles) {
+  padding-top: 126px;
+}
+.page h1 {
+  font-size: clamp(30px, 2.8vw, 52px);
+}
+.page > strong,
+.actor-bio strong,
+.admin strong {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.discover form {
+  display: flex;
+  gap: 14px;
+}
+.discover form input,
+.admin-tools input,
+.party > .row input {
+  min-width: 0;
+  flex: 1;
+}
+.actor-bio {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  margin-bottom: 44px;
+}
+.actor-bio .portrait {
+  width: 26%;
+  height: auto;
+  aspect-ratio: 334/390;
+  flex: none;
+  border-radius: 22px;
+}
+.actor-bio p {
+  font-size: 18px;
+  max-width: 750px;
+}
+.actor-bio .btn {
+  margin-top: 16px;
+}
+#filmography {
+  scroll-margin-top: 110px;
+}
+.discover:has(.top-list) #filmography {
+  margin-bottom: 0;
+}
+.discover:has(.top-list) h2 {
+  font-size: 16px;
+  color: var(--sub);
+  margin: 16px 0;
+}
+.top-list b {
+  font-size: clamp(16px, 1.35vw, 22px);
+}
+.dialog:has(.suggestion) {
+  width: min(94vw, 900px);
+}
+.dialog:has(.suggestion) input {
+  min-height: 54px;
+}
+.suggestion-image {
+  width: 112px;
+}
+.detail + .pad > .film-tabs {
+  margin-bottom: 44px;
+}
+.screening {
+  padding-top: 0;
+}
+.screening > .player:not(.theater) {
+  width: calc(100% + 2 * var(--pad));
+  margin-inline: calc(-1 * var(--pad));
+  max-width: none;
+  max-height: 80vh;
+}
+.back-film {
+  position: absolute;
+  top: 24px;
+  left: var(--pad);
+  z-index: 4;
+  color: white;
+  padding: 10px 16px;
+  background: #09090d99;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.screening > select {
+  margin-top: 18px;
+}
+.screening > .row h2 {
+  font-size: clamp(23px, 2.8vw, 40px);
+}
+.library-links {
+  border-top: 1px solid var(--border);
+  padding-top: 26px;
+}
+.library-links a {
+  color: var(--sub);
+}
+.library-links a:hover {
+  color: var(--primary);
+}
+.metrics .panel {
+  padding: 24px;
+  color: var(--sub);
+  margin: 22px 0;
+}
+.metrics h2 {
+  font-size: clamp(24px, 2.4vw, 42px);
+  color: white;
+  margin: 14px 0 0;
+}
+.profile-cover {
+  background:
+    linear-gradient(90deg, #09090dfc, #09090d60),
+    linear-gradient(0deg, var(--bg), transparent),
+    url("/images/waves.webp") center 54% / cover;
+  gap: 32px;
+  padding: 144px var(--pad) 68px;
+  margin: -126px calc(-1 * var(--pad)) 24px;
+}
+.profile-cover .portrait {
+  width: clamp(100px, 12vw, 164px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.profile-cover h2 {
+  font-size: clamp(32px, 3vw, 48px);
+  margin: 0;
+}
+.preferences .stack {
+  max-width: none;
+  padding: clamp(20px, 3vw, 42px);
+}
+.preferences label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.preferences h2 {
+  margin: 0 0 16px;
+}
+.preferences input[type="checkbox"] {
+  appearance: none;
+  width: 52px;
+  height: 28px;
+  border-radius: 20px;
+  background: var(--border);
+  flex: none;
+}
+.preferences input[type="checkbox"]:checked {
+  background: var(--primary);
+}
+.preferences input[type="checkbox"]:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  margin: 3px;
+}
+.preferences input[type="checkbox"]:checked:before {
+  transform: translateX(24px);
+}
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 24px;
+  margin: 36px 0;
+}
+.album-art {
+  display: flex;
+  gap: 6px;
+  aspect-ratio: 1.92;
+}
+.album-art span {
+  position: relative;
+  flex: 1;
+  max-width: 34%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.album-grid summary {
+  list-style: none;
+}
+.album-grid h2 {
+  margin: 18px 0 6px;
+  font-size: 22px;
+}
+.album-grid details[open] summary {
+  margin-bottom: 16px;
+}
+.album-grid .gridMovies {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+.notice {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 24px;
+}
+.notice .portrait {
+  width: 84px;
+  height: 84px;
+}
+.notice b {
+  font-size: 18px;
+}
+.notice p {
+  margin: 6px 0;
+}
+.notice button {
+  margin-left: auto;
+  background: transparent;
+  color: var(--primary);
+}
+.assistant details {
+  position: relative;
+}
+.assistant summary {
+  color: var(--sub);
+}
+.assistant details button {
+  display: block;
+  margin: 6px 0;
+  max-width: 300px;
+}
+.assistant > .row > div {
+  margin-right: auto;
+}
+.assistant .question {
+  background: var(--border);
+  padding: 18px 26px;
+  margin: 12px 0 30px auto;
+  width: fit-content;
+}
+.assistant .question p,
+.assistant .answer p {
+  display: inline;
+  color: var(--fg);
+  font-size: 17px;
+}
+.assistant .question b {
+  display: none;
+}
+.answer > b {
+  display: block;
+  color: var(--primary);
+  font-size: 22px;
+}
+.assistant .gridMovies {
+  margin: 28px 0 40px;
+}
+.assistant button[aria-label="Sao chép"] {
+  background: transparent;
+  color: var(--sub);
+}
+.assistant form input,
+.assistant form button {
+  height: 54px;
+}
+.assistant form button {
+  background: var(--primary);
+  min-width: 120px;
+}
+.party > .row input {
+  height: 52px;
+}
+.party:has(.room, .solo-room) {
+  padding: 0;
+}
+.party .room {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(374px, 28%);
+  min-height: 100dvh;
+}
+.party :is(.room, .solo-room) > div:first-child > :not(.player) {
+  margin-inline: var(--pad);
+}
+.party :is(.room, .solo-room) h1 {
+  margin-top: 40px;
+}
+.party :is(.room, .solo-room) p {
+  color: var(--success);
+}
+.party-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 26px 20px;
+  border-radius: 0;
+}
+.party-chat .messages {
+  flex: 1;
+  overflow: auto;
+  max-height: 74vh;
+}
+.party .party-chat p {
+  color: var(--sub);
+}
+.party-chat b {
+  color: white;
+}
+.party-chat .film-tabs button {
+  padding: 10px 14px;
+}
+.party-chat form button {
+  padding: 10px;
+}
+.party .tile b {
+  background: #09090dbe;
+  top: 18px;
+  bottom: auto;
+  padding: 7px 14px;
+  border-radius: 24px;
+  color: var(--success);
+  font-size: 14px;
+}
+.party form .tile b {
+  color: white;
+  top: auto;
+  bottom: 14px;
+}
+.party .tile .avatar {
+  display: none;
+}
+.party > .tiles b {
+  font-size: 22px;
+  color: white;
+}
+.universe {
+  background:
+    linear-gradient(90deg, #09090df5, #09090d88),
+    url("/images/5.webp") center/cover;
+  min-height: 100dvh;
+}
+.universe .react-flow {
+  background: transparent;
+}
+.universe .react-flow__node-default {
+  width: 240px;
+  font-size: 19px;
+  font-weight: 700;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--bg);
+}
+.universe .react-flow__node .poster {
+  aspect-ratio: 1;
+  margin-bottom: 14px;
+}
+.universe .current-movie {
+  outline: 4px solid var(--primary);
+}
+.universe .react-flow__edge-path {
+  stroke: var(--sub);
+  stroke-width: 2;
+}
+.admin-poster {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 60px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.admin td:last-child button {
+  color: #ff8192;
+  padding: 8px;
+  background: transparent;
+}
+.admin td:nth-child(3) {
+  color: var(--success);
+}
+.admin table {
+  margin-bottom: 20px;
+}
+.admin th,
+.admin td {
+  padding: 14px 18px;
+}
+.admin-tools input,
+.admin-tools select {
+  height: 52px;
+}
+.admin aside a.active {
+  border-radius: 12px;
+}
+@media (min-width: 1000px) {
+  .preferences {
+    display: grid;
+    grid-template-columns: 24% minmax(0, 1fr);
+    gap: 0 3%;
+    align-items: start;
+  }
+  .preferences > strong,
+  .preferences > h1 {
+    grid-column: 1/-1;
+  }
+  .preferences .library-links {
+    flex-direction: column;
+    align-items: start;
+    border: none;
+    padding: 0;
+  }
+  .preferences .library-links .active {
+    color: var(--primary);
+    background: none;
+  }
+  .library:has(.album-grid) > button,
+  .library:has(.tiles.my-6) > button {
+    float: right;
+    margin-top: -72px;
+    background: var(--primary);
+  }
+}
+@media (max-width: 999px) {
+  .party .room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .party-chat {
+    min-height: 360px;
+    margin-top: 20px;
+  }
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .page:not(.screening, .party, .profiles) {
+    padding-top: 86px;
+  }
+  .profile-cover {
+    margin-top: -86px;
+    padding-top: 114px;
+    gap: 16px;
+  }
+  .metrics .panel {
+    padding: 16px;
+    margin: 0;
+  }
+  .metrics {
+    margin: 18px 0;
+  }
+  .album-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notice {
+    gap: 10px;
+  }
+  .notice .portrait {
+    width: 52px;
+    height: 52px;
+  }
+  .notice > div {
+    flex: 1;
+  }
+  .notice button {
+    font-size: 13px;
+  }
+  .actor-bio {
+    align-items: flex-start;
+  }
+  .actor-bio p {
+    font-size: 14px;
+  }
+  .actor-bio h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .screening {
+    padding-top: 54px;
+  }
+  .back-film {
+    top: 5px;
+  }
+  .assistant form button {
+    min-width: 64px;
+  }
+  .party > .row input {
+    flex-basis: 180px;
+  }
+  .profiles .row {
+    justify-content: center;
+  }
+  .profiles .row > div {
+    width: 43%;
+  }
+  .profiles .portrait {
+    margin: auto;
+  }
+  .suggestion-image {
+    width: 70px;
+  }
+}
+.genres-report progress {
+  display: block;
+  position: static;
+  height: 6px;
+  margin: 8px 0 20px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.genres-report h2 {
+  padding-bottom: 12px;
+}
+.top-film {
+  display: grid;
+  grid-template-columns: 86px 1fr 20% 22%;
+  gap: 16px;
+  align-items: center;
+  padding-block: 10px;
+}
+.top-film span:last-child {
+  text-align: right;
+  color: var(--success);
+}
+@media (max-width: 760px) {
+  .top-film {
+    grid-template-columns: 64px 1fr 30%;
+    font-size: 13px;
+  }
+  .top-film span:nth-child(3) {
+    display: none;
+  }
+}

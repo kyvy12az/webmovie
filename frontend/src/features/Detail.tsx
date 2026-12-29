@@ -139,7 +139,7 @@ export default function Detail() {
           <p>{m.description}</p>
           <div className="row">
             <Link className="btn" href={"/watch/" + slug}>
-              <Play />
+              <Play fill="currentColor" />
               Xem ngay
             </Link>
             <Dialog title="Trailer demo" trigger={<button>Trailer</button>}>

@@ -22,7 +22,8 @@ export default function Assistant() {
     return (
       <section className="page">
         <strong>PHIM THEO TÂM TRẠNG</strong>
-        <h1>Hôm nay bạn thấy thế nào?</h1>
+        <h1>Phim theo tâm trạng</h1>
+        <h2>Hôm nay bạn cảm thấy thế nào?</h2>
         <div className="moods my-8">
           {["Vui vẻ", "Buồn", "Lãng mạn", "Hồi hộp", "Thư giãn", "Tò mò"].map(
             (n, j) => (
@@ -38,6 +39,7 @@ export default function Assistant() {
             ),
           )}
         </div>
+        <h2>Gợi ý dành cho bạn</h2>
         <motion.div
           key={i}
           initial={{ opacity: 0, y: 8 }}
@@ -74,8 +76,12 @@ export default function Assistant() {
     wait(false);
   }
   return (
-    <section className="page split">
-      <aside>
+    <section className="page assistant">
+      <div className="row justify-between">
+        <div>
+          <strong>MORIFLIX AI　/　DEMO</strong>
+          <h1>Trợ lý Mori</h1>
+        </div>
         <button
           className="btn"
           disabled={busy}
@@ -86,19 +92,21 @@ export default function Assistant() {
         >
           Cuộc trò chuyện mới
         </button>
-        {chats.map((c, j) => (
-          <button
-            key={j}
-            disabled={busy}
-            className={i === j ? "active" : ""}
-            onClick={() => pick(j)}
-          >
-            {c[0]?.text || "Trò chuyện " + (j + 1)}
-          </button>
-        ))}
-      </aside>
+        <details>
+          <summary>Lịch sử trò chuyện</summary>
+          {chats.map((c, j) => (
+            <button
+              key={j}
+              disabled={busy}
+              className={i === j ? "active" : ""}
+              onClick={() => pick(j)}
+            >
+              {c[0]?.text || "Trò chuyện " + (j + 1)}
+            </button>
+          ))}
+        </details>
+      </div>
       <div>
-        <h1>Trợ lý Mori • Demo</h1>
         {!msgs.length &&
           [
             "Phim tình cảm Nhật Bản dưới 2 tiếng",
@@ -113,7 +121,7 @@ export default function Assistant() {
         {msgs.map((a, j) => (
           <div
             key={j}
-            className={"panel " + (a.from === "Bạn" ? "ml-auto w-fit" : "")}
+            className={a.from === "Bạn" ? "question panel" : "answer"}
           >
             <b>{a.from}</b>
             <p>{a.text}</p>
@@ -147,7 +155,7 @@ export default function Assistant() {
             placeholder="Hỏi Mori về phim…"
           />
           <button aria-label="Gửi" disabled={busy}>
-            <Send />
+            Gửi <Send />
           </button>
         </form>
         {!busy && (

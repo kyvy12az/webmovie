@@ -152,6 +152,7 @@ export default function Admin() {
     [filter, pick] = useState("");
   const rows = p.endsWith("movies")
     ? movies.map((a) => ({
+        image: a.poster,
         name: a.title,
         tag: a.genre,
         detail: a.year,
@@ -164,6 +165,7 @@ export default function Admin() {
       }))
     : p.endsWith("users")
       ? users.map((a) => ({
+          image: "/images/" + (users.indexOf(a) % 16) + ".webp",
           name: a.name,
           tag: a.role,
           detail: a.locked ? "Đã khóa" : "Hoạt động",
@@ -206,9 +208,10 @@ export default function Admin() {
           ),
         }))
       : comments.map((a) => ({
+          image: movies.find((m) => m.slug === a.slug)?.cover,
           name: a.text,
           tag: a.status,
-          detail: a.slug,
+          detail: movies.find((m) => m.slug === a.slug)?.title ?? a.slug,
           actions: (
             <>
               {["Duyệt", "Ẩn", "Spoiler"].map((t) => (
@@ -249,7 +252,7 @@ export default function Admin() {
         ))}
       </aside>
       <div>
-        <p>Quản trị / {pages[p]} • Demo</p>
+        <strong>QUẢN TRỊ　/　DEMO</strong>
         <h1>{pages[p]}</h1>
         {p === "/admin" || p.endsWith("analytics") ? (
           <>
@@ -287,13 +290,6 @@ export default function Admin() {
                   />
                 ))}
               <Chart
-                title="Top phim"
-                data={[...movies]
-                  .sort((a, b) => b.views - a.views)
-                  .slice(0, 5)
-                  .map((m) => ({ name: m.title, value: m.views }))}
-              />
-              <Chart
                 title="Thể loại"
                 data={[...new Set(movies.map((m) => m.genre))].map((name) => ({
                   name,
@@ -301,10 +297,28 @@ export default function Admin() {
                 }))}
               />
             </div>
+            <h2>{p === "/admin" ? "Phim nổi bật" : "Hiệu suất nội dung"}</h2>
+            {[...movies]
+              .sort((a, b) => b.views - a.views)
+              .slice(0, 5)
+              .map((m) => (
+                <Link
+                  className="top-film"
+                  href={"/movie/" + m.slug}
+                  key={m.slug}
+                >
+                  <span className="tile">
+                    <Art src={m.cover} />
+                  </span>
+                  <b>{m.title}</b>
+                  <span>{m.genre}</span>
+                  <span>{m.views.toLocaleString("vi-VN")} lượt xem</span>
+                </Link>
+              ))}
           </>
         ) : (
           <>
-            <div className="row my-6">
+            <div className="row my-6 admin-tools">
               <input
                 placeholder="Tìm kiếm"
                 value={q}
@@ -331,7 +345,12 @@ export default function Admin() {
               <table>
                 <thead>
                   <tr>
-                    {["Nội dung", "Nhóm", "Thông tin", "Thao tác"].map((s) => (
+                    {(p.endsWith("movies")
+                      ? ["Tên phim", "Thể loại", "Năm", "Thao tác"]
+                      : p.endsWith("users")
+                        ? ["Thành viên", "Vai trò", "Trạng thái", "Thao tác"]
+                        : ["Bình luận", "Trạng thái", "Phim", "Thao tác"]
+                    ).map((s) => (
                       <th key={s}>{s}</th>
                     ))}
                   </tr>
@@ -339,7 +358,20 @@ export default function Admin() {
                 <tbody>
                   {list.slice(page * 8, page * 8 + 8).map((r, i) => (
                     <tr key={r.name + i}>
-                      <td>{r.name}</td>
+                      <td>
+                        <div className="row">
+                          {r.image && (
+                            <span
+                              className={
+                                p.endsWith("movies") ? "admin-poster" : "avatar"
+                              }
+                            >
+                              <Art src={r.image} />
+                            </span>
+                          )}
+                          {r.name}
+                        </div>
+                      </td>
                       <td>{r.tag}</td>
                       <td>{r.detail}</td>
                       <td>{r.actions}</td>

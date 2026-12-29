@@ -1,10 +1,8 @@
 export const countries = new Map([
   ["trung-quoc", "Trung Quốc"],
   ["han-quoc", "Hàn Quốc"],
-  ["nhat-ban", "Nhật Bản"],
-  ["thai-lan", "Thái Lan"],
-  ["viet-nam", "Việt Nam"],
 ]);
+export const PAGE_SIZE = 30;
 export const live = process.env.NEXT_PUBLIC_MOVIE_SOURCE !== "demo";
 export function allowed(values: { slug: string }[] | undefined) {
   return !!values?.length && values.every((c) => countries.has(c.slug));

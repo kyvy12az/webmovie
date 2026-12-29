@@ -109,7 +109,7 @@ export default function Assistant() {
       <div>
         {!msgs.length &&
           [
-            "Phim tình cảm Nhật Bản dưới 2 tiếng",
+            "Phim tình cảm Hàn Quốc dưới 2 tiếng",
             "Hôm nay tôi buồn",
             "Phim viễn tưởng về không gian",
             "Anime có kết thúc hạnh phúc",

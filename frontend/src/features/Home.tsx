@@ -161,22 +161,12 @@ export default function Home() {
         movies.some((a) => fav.includes(a.slug) && a.genre === m.genre) ||
         m.rating > 8.7,
     ),
-    "Phim chiếu rạp": movies.filter((m) => m.type === "movies"),
     "Phim bộ Hàn Quốc": movies.filter((m) =>
       (m.countryNames ?? [m.country]).includes("Hàn Quốc"),
     ),
     "Anime nổi bật": movies.filter((m) => m.type === "anime"),
     "Phim Trung Quốc": movies.filter((m) =>
       (m.countryNames ?? [m.country]).includes("Trung Quốc"),
-    ),
-    "Phim Nhật Bản": movies.filter((m) =>
-      (m.countryNames ?? [m.country]).includes("Nhật Bản"),
-    ),
-    "Phim Thái Lan": movies.filter((m) =>
-      (m.countryNames ?? [m.country]).includes("Thái Lan"),
-    ),
-    "Phim Việt Nam": movies.filter((m) =>
-      (m.countryNames ?? [m.country]).includes("Việt Nam"),
     ),
     "Phim được đánh giá cao": movies.filter((m) => m.rating >= 8.5),
     "Phim sắp ra mắt": movies.filter((m) => m.status === "Sắp chiếu"),
@@ -206,7 +196,11 @@ export default function Home() {
             <option>Tháng này</option>
           </select>
         </Rail>
-        <Rail title="Phim mới cập nhật" items={movies.slice(4, 16)} />
+        <Rail title="Phim mới cập nhật" items={movies.slice(0, 12)}>
+          <Link className="all-series" href="/series">
+            Xem tất cả →
+          </Link>
+        </Rail>
         <h2>Khám phá theo thể loại</h2>
         <div className="tiles genre-row">
           {options(movies, "genre")

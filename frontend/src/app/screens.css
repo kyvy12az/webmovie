@@ -572,3 +572,55 @@
     display: none;
   }
 }
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 40px auto;
+  flex-wrap: wrap;
+}
+.pagination span {
+  color: var(--sub);
+  margin-right: 16px;
+}
+.pagination a,
+.pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 8px;
+  background: var(--surface);
+  border-radius: 12px;
+  font-weight: 650;
+}
+.pagination a:hover {
+  background: var(--border);
+}
+.pagination a[aria-current] {
+  background: var(--primary);
+  color: white;
+}
+.pagination svg {
+  width: 18px;
+}
+.all-series {
+  color: var(--primary);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .pagination {
+    gap: 5px;
+  }
+  .pagination span {
+    width: 100%;
+    text-align: center;
+    margin: 0 0 8px;
+  }
+  .pagination a,
+  .pagination button {
+    min-width: 36px;
+    padding: 0 5px;
+  }
+}

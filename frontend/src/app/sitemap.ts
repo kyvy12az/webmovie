@@ -5,7 +5,6 @@ export default async function sitemap() {
     "",
     "home",
     "series",
-    "movies",
     "anime",
     ...(await initialMovies()).map((m) => "movie/" + m.slug),
   ].map((p) => ({

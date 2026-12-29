@@ -6,13 +6,23 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) throw Error("Lỗi kết nối");
   return r.json();
 }
-import { live } from "./countries";
+import { live, countries } from "./countries";
 const prefix = live ? "mori:vsmov:" : "mori:";
 const mock = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 export function read<K extends keyof DB>(key: K): DB[K] {
   const value =
     typeof window !== "undefined" && localStorage.getItem(prefix + key);
-  if (value) return JSON.parse(value);
+  if (value) {
+    if (key === "movies") {
+      const stored: DB["movies"] = JSON.parse(value);
+      return stored.filter(
+        (m) =>
+          ["series", "anime"].includes(m.type) &&
+          [...countries.values()].includes(m.country),
+      ) as DB[K];
+    }
+    return JSON.parse(value);
+  }
   if (live && key !== "users")
     return (key === "chats" ? [[]] : []) as unknown as DB[K];
   return seed[key];

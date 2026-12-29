@@ -6,7 +6,8 @@ export async function recommend(text: string, movies: Movie[]) {
   const list = movies.filter(
     (m) =>
       (!s.includes("anime") || m.type === "anime") &&
-      (!s.includes("nhat ban") || m.country === "Nhật Bản") &&
+      (!s.includes("han quoc") || m.country === "Hàn Quốc") &&
+      (!s.includes("trung quoc") || m.country === "Trung Quốc") &&
       (!s.includes("2 tieng") || m.duration < 120) &&
       (!s.includes("tinh cam") || m.genre === "Tình cảm") &&
       (!/vien tuong|khong gian/.test(s) || m.genre === "Viễn tưởng") &&

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   allowed,
+  PAGE_SIZE,
   countries,
   embedPattern,
   imagePattern,
@@ -73,7 +74,8 @@ export async function getFilm(slug: string): Promise<MovieDetail | null> {
   const result = detail.safeParse(await request("phim/" + slug));
   if (!result.success) return null;
   const { movie: m, episodes } = result.data;
-  if (!allowed(m.country) || m.slug !== slug) return null;
+  if (m.type !== "series" || !allowed(m.country) || m.slug !== slug)
+    return null;
   const servers = (episodes || [])
     .map((s) => ({
       name: s.server_name.replace(/\s+/g, " "),
@@ -106,13 +108,7 @@ export async function getFilm(slug: string): Promise<MovieDetail | null> {
     poster: images[0] || "/images/0.webp",
     cover: images[1] || images[0] || "/images/0.webp",
     description: m.content.replace(/<[^>]*>/g, " ").trim(),
-    type:
-      countryNames.includes("Nhật Bản") &&
-      m.category.some((c) => c.slug === "hoat-hinh")
-        ? "anime"
-        : m.type === "series"
-          ? "series"
-          : "movies",
+    type: m.category.some((c) => c.slug === "hoat-hinh") ? "anime" : "series",
     language: m.lang || "Chưa rõ",
     duration: parseInt(m.time) || 0,
     status:
@@ -145,14 +141,15 @@ export async function catalog(page = 1, q = "", country = "") {
   const codes = country ? [country] : [...countries.keys()];
   if (!codes.every((c) => countries.has(c)))
     throw Error("Quốc gia không hợp lệ");
+  const limit = q ? PAGE_SIZE : PAGE_SIZE / codes.length;
   const paths = q
-    ? ["tim-kiem?keyword=" + encodeURIComponent(q) + "&limit=15"]
-    : codes.map((c) => "quoc-gia/" + c + "?limit=6");
+    ? ["tim-kiem?keyword=" + encodeURIComponent(q) + "&limit=" + limit]
+    : codes.map((c) => "quoc-gia/" + c + "?limit=" + limit);
   const results = await Promise.allSettled(
     paths.map(async (p) => listing.parse(await request(p + "&page=" + page))),
   );
-  const lists = results.flatMap((r) =>
-    r.status === "fulfilled" ? [r.value] : [],
+  const lists = results.flatMap((r, i) =>
+    r.status === "fulfilled" ? [{ ...r.value, code: codes[i] }] : [],
   );
   if (!lists.length) throw Error("Không tải được danh sách");
   const slugs = [
@@ -163,6 +160,14 @@ export async function catalog(page = 1, q = "", country = "") {
       ).flat(),
     ),
   ];
+  // Co-productions can occur at different offsets in each country feed.
+  // In the combined view, count them only in their primary country.
+  const owner = new Map(
+    lists.map((l) => [
+      countries.get(l.code),
+      new Set(l.items.map((item) => item.slug)),
+    ]),
+  );
   const movies: MovieDetail[] = [];
   let errors = results.length - lists.length;
   for (let i = 0; i < slugs.length; i += 6) {
@@ -174,6 +179,7 @@ export async function catalog(page = 1, q = "", country = "") {
       }
       if (
         r.value &&
+        (q || country || owner.get(r.value.country)?.has(r.value.slug)) &&
         (!country || r.value.countryNames?.includes(countries.get(country)!))
       )
         movies.push(r.value);
@@ -182,7 +188,11 @@ export async function catalog(page = 1, q = "", country = "") {
   if (slugs.length && errors >= slugs.length && !movies.length)
     throw Error("Không tải được chi tiết phim");
   return {
-    movies,
+    movies: movies.slice(0, PAGE_SIZE),
+    totalPages: Math.min(
+      2000,
+      Math.max(1, ...lists.map((l) => l.pagination?.totalPages || 1)),
+    ),
     more: lists.some((l) => (l.pagination?.totalPages || 1) > page),
     partial: errors > 0,
   };

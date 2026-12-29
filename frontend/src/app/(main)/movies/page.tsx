@@ -1,1 +1,4 @@
-export { default } from "@/features/Discover";
+import { redirect } from "next/navigation";
+export default function Movies() {
+  redirect("/series");
+}

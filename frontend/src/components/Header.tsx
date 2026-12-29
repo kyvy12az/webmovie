@@ -13,7 +13,6 @@ import { Logo, Art } from "./common";
 import { Dialog } from "./ui/dialog";
 export const links: Record<string, string> = {
   home: "Trang chủ",
-  movies: "Phim lẻ",
   series: "Phim bộ",
   anime: "Anime",
   genres: "Thể loại",
@@ -171,13 +170,13 @@ export default function Header() {
       ) : (
         <>
           <nav>
-            {entries.slice(0, 4).map(([u, n]) => (
+            {entries.slice(0, 3).map(([u, n]) => (
               <Link className={u === p ? "active" : ""} href={u} key={u}>
                 {n}
               </Link>
             ))}
             {(["genre", "country"] as const).map((k, i) => {
-              const [u, n] = entries[4 + i];
+              const [u, n] = entries[3 + i];
               return (
                 <Drop
                   key={k}
@@ -235,7 +234,7 @@ export default function Header() {
                 />
               </span>
             }
-            items={[...entries.slice(6), ["/login", "Đăng nhập"]]}
+            items={[...entries.slice(5), ["/login", "Đăng nhập"]]}
           />
           <div className="mobile">
             <Dialog

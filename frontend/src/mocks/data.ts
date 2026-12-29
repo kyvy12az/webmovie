@@ -29,10 +29,6 @@ const genres =
   "Viễn tưởng|Tình cảm|Hành động|Viễn tưởng|Hoạt hình|Viễn tưởng|Kinh dị|Hành động|Hài hước|Tài liệu|Cổ trang|Hình sự|Viễn tưởng|Phiêu lưu|Trinh thám|Phiêu lưu".split(
     "|",
   );
-const countries =
-  "Mỹ|Hàn Quốc|Nhật Bản|Trung Quốc|Nhật Bản|Mỹ|Thái Lan|Anh|Việt Nam|Pháp|Trung Quốc|Trung Quốc|Mỹ|Nhật Bản|Anh|Ấn Độ".split(
-    "|",
-  );
 export const actors =
   "Minh Anh|Kim Ji An|Sato Ren|Lin Yue|Aya Mori|Liam Cole|An Mai|Jack Shaw|Quốc Minh|Éva Blanc|Bạch Lâm|Vương Vũ|Tom Lee|Akira Ito|Anna Cole|Ali Noor|Mai Lan|Park Jun|Hạ Vũ|Lê Nam"
     .split("|")
@@ -64,17 +60,13 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
   const j = i % 16,
     p = Math.floor(i / 16),
     title = titles[j] + ["", " II", " III", " • Ngoại truyện"][p],
-    type = [4, 13].includes(j)
-      ? "anime"
-      : [1, 10, 11, 6].includes(j)
-        ? "series"
-        : "movies";
+    type = [4, 13].includes(j) ? "anime" : "series";
   return {
     slug: slugify(title),
     title,
     original: english[j] + (p ? " " + (p + 1) : ""),
     type,
-    country: i === 17 ? "Nhật Bản" : countries[j],
+    country: j % 2 ? "Hàn Quốc" : "Trung Quốc",
     genre: genres[j],
     year: 2026 - (i % 3) - p,
     rating: i === 0 ? 8.9 : +(9.2 - ((i * 7) % 29) / 10).toFixed(1),
@@ -87,7 +79,7 @@ export const movies: MovieDetail[] = Array.from({ length: 64 }, (_, i) => {
     cover: "/images/" + j + ".webp",
     source: { url: "/videos/demo.mp4", quality: i % 2 ? "HD" : "4K" },
     subtitles: [{ url: "/subtitles/vi.vtt", label: "Tiếng Việt" }],
-    seasons: type === "movies" ? seasons(1, 1) : seasons(2, 8),
+    seasons: seasons(2, 8),
     cast: [actors[j].slug, actors[(j + 4) % 20].slug],
     director: actors[(j + 7) % 20].name,
     description: !j

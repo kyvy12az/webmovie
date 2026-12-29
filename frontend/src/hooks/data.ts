@@ -10,11 +10,12 @@ export function useData<K extends keyof DB>(key: K) {
     q = useQuery<DB[K]>({
       queryKey: [key],
       queryFn: async () => {
-        if (live && key === "movies") return (await fetchCatalog()) as DB[K];
+        if (live && key === "movies")
+          return (await fetchCatalog(client)) as DB[K];
         if (live && key === "actors") {
           const films = await client.ensureQueryData({
             queryKey: ["movies"],
-            queryFn: fetchCatalog,
+            queryFn: () => fetchCatalog(client),
           });
           return [
             ...new Map(

@@ -2,13 +2,18 @@
 import {
   useQuery,
   useQueryClient,
-  useInfiniteQuery,
+  type QueryClient,
 } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { countries, live } from "@/services/countries";
 import type { MovieDetail } from "@/types";
 import { read } from "@/services/api-client";
-type Page = { movies: MovieDetail[]; more: boolean; partial: boolean };
+type Page = {
+  movies: MovieDetail[];
+  totalPages: number;
+  more: boolean;
+  partial: boolean;
+};
 async function fetchPage(page: number, q = "", country = ""): Promise<Page> {
   const r = await fetch(
     "/api/catalog?" + new URLSearchParams({ page: String(page), q, country }),
@@ -25,8 +30,16 @@ export async function fetchFilm(slug: string): Promise<MovieDetail | null> {
   if (!r.ok) throw Error("Không tải được phim VSMov");
   return r.json();
 }
-export async function fetchCatalog() {
-  const first = await fetchPage(1);
+function pageQuery(page: number, keyword = "", code = "") {
+  return {
+    queryKey: ["catalog-page", page, keyword, code],
+    queryFn: () => fetchPage(page, keyword, code),
+    staleTime: 900000,
+    retry: 1,
+  };
+}
+export async function fetchCatalog(client: QueryClient) {
+  const first = await client.fetchQuery(pageQuery(1));
   const saved = [
     ...read("favorites"),
     ...read("history").map((h) => h.slug),
@@ -69,27 +82,14 @@ export function useRemoteFilm(
   return [existing || q.data, loading || q.isLoading] as const;
 }
 export function useDiscovery(
+  page: number,
   keyword: string,
   countryName: string,
-  loading: boolean,
+  enabled: boolean,
 ) {
   const code = [...countries].find(([, n]) => n === countryName)?.[0] || "";
-  const client = useQueryClient();
-  const result = useInfiniteQuery({
-    queryKey: ["discovery", keyword, code],
-    enabled: live && !!(keyword || code),
-    initialPageParam: keyword || code ? 1 : 2,
-    queryFn: ({ pageParam }) => fetchPage(pageParam, keyword, code),
-    getNextPageParam: (last, _, n) => (last.more ? n + 1 : undefined),
-    staleTime: 900000,
+  return useQuery({
+    ...pageQuery(page, keyword, code),
+    enabled: live && enabled,
   });
-  useEffect(() => {
-    if (!result.data || loading) return;
-    const extra = result.data.pages.flatMap((p) => p.movies);
-    client.setQueryData<MovieDetail[]>(["movies"], (old) =>
-      old ? mergeMovies(old, extra) : undefined,
-    );
-    void client.invalidateQueries({ queryKey: ["actors"] });
-  }, [client, result.data, loading]);
-  return result;
 }

@@ -60,7 +60,7 @@ export default function Library() {
   const nav = (
     <div className="row my-6 library-links">
       {Object.keys(links)
-        .slice(7, 14)
+        .slice(6, 13)
         .map((p) => (
           <Link key={p} className={page === p ? "active" : ""} href={"/" + p}>
             {links[p]}
@@ -130,24 +130,20 @@ export default function Library() {
       {page === "favorites" && (
         <>
           <div className="row film-tabs my-6">
-            {["", "movies", "series", "anime"].map((v, i) => (
+            {["", "series", "anime"].map((v, i) => (
               <button
                 key={v}
                 onClick={() => selectKind(v)}
                 className={kind === v ? "btn" : ""}
               >
-                {
-                  [
-                    "Tất cả · " + favorites.length,
-                    "Phim lẻ",
-                    "Phim bộ",
-                    "Anime",
-                  ][i]
-                }
+                {["Tất cả · " + favorites.length, "Phim bộ", "Anime"][i]}
               </button>
             ))}
           </div>
-          <Grid items={favorites.filter((m) => !kind || kind === m.type)} />
+          <Grid
+            key={kind}
+            items={favorites.filter((m) => !kind || kind === m.type)}
+          />
         </>
       )}
       {page === "history" &&

@@ -149,7 +149,7 @@ test("mobile navigation, filters, chat and room", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/home");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.getByRole("dialog").getByText("Phim lẻ", { exact: true }).click();
+  await page.getByRole("dialog").getByText("Phim bộ", { exact: true }).click();
   await page
     .locator('select[aria-label="Thể loại"]')
     .selectOption({ label: "Viễn tưởng" });
@@ -168,4 +168,40 @@ test("mobile navigation, filters, chat and room", async ({ page }) => {
   await page.getByPlaceholder("Nhắn tin").fill("Xin chào");
   await page.getByPlaceholder("Nhắn tin").press("Enter");
   await expect(page.getByText("Bạn • Xin chào")).toBeVisible();
+});
+
+test("series pagination and country filters", async ({ page }) => {
+  test.skip(live, "Kiểm tra số lượng cố định bằng danh mục demo");
+  await page.goto(base + "/movies");
+  await expect(page).toHaveURL(/\/series$/);
+  await expect(page.getByText("Phim lẻ", { exact: true })).toHaveCount(0);
+  const cards = page.locator(".gridMovies article");
+  await expect(cards).toHaveCount(30);
+  const first = await cards.first().locator("a").first().getAttribute("href");
+  await page.getByRole("link", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(cards).toHaveCount(30);
+  await expect(cards.first().locator("a").first()).not.toHaveAttribute(
+    "href",
+    first!,
+  );
+  await page.getByRole("link", { name: "Trang 3", exact: true }).click();
+  await expect(cards).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Trang sau" })).toBeDisabled();
+  const country = page.getByRole("combobox", { name: "Quốc gia" });
+  await expect(country.locator("option")).toHaveText([
+    "Quốc gia",
+    "Trung Quốc",
+    "Hàn Quốc",
+  ]);
+  await country.selectOption({ label: "Hàn Quốc" });
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(cards).toHaveCount(30);
+  await page.getByRole("link", { name: "Trang sau" }).click();
+  await expect(cards).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get("country")).toBe("Hàn Quốc");
+  await page.reload();
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("link", { name: "Trang trước" }).click();
+  await expect(cards).toHaveCount(30);
 });

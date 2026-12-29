@@ -18,7 +18,8 @@ import {
   matches,
   type Filter,
 } from "@/services/search.service";
-import { live } from "@/services/countries";
+import { Pagination, pageNumber } from "@/components/Pagination";
+import { live, PAGE_SIZE } from "@/services/countries";
 import { useDiscovery } from "@/hooks/vsmov";
 import Loading from "@/app/loading";
 export default function Discover() {
@@ -31,25 +32,37 @@ export default function Discover() {
     [actors, , pending] = useData("actors"),
     q = params.get("q") || "",
     keys = Object.keys(filters) as Filter[],
-    limit = Number(params.get("limit")) || 18;
-  const remote = useDiscovery(q.trim(), params.get("country") || "", loading);
+    requested = pageNumber(params.get("page")),
+    country = params.get("country") || "",
+    paged = live && !path.startsWith("/actor/") && name !== "trending";
+  const remote = useDiscovery(requested, q.trim(), country, paged);
   function url(k: string, v: string) {
     const s = new URLSearchParams(params);
-    if (k !== "limit") s.delete("limit");
+    s.delete("limit");
+    s.delete("page");
     if (v) s.set(k, v);
     else s.delete(k);
     return path + "?" + s;
   }
-  if (loading || pending) return <Loading />;
+  if (loading || pending || remote.isLoading) return <Loading />;
+  if (remote.isError)
+    return (
+      <section className="page">
+        <p>Không tải được danh sách phim.</p>
+        <button onClick={() => void remote.refetch()}>Thử lại</button>
+      </section>
+    );
+  const source = paged ? (remote.data?.movies ?? []) : movies;
+  const choices = [...movies, ...source];
   const actor = actors.find((a) => name === "actor/" + a.slug);
   if (path.startsWith("/actor/") && !actor) return notFound();
   const sort = params.get("sort") || (name === "trending" ? "views" : "year");
-  const list = movies
+  const filtered = source
     .filter(
       (m) =>
         (!actor || m.cast.includes(actor.slug)) &&
-        (!["movies", "series", "anime"].includes(name) || m.type === name) &&
-        matches(m, q) &&
+        (name !== "anime" || m.type === "anime") &&
+        (paged || matches(m, q)) &&
         keys.every(
           (k) =>
             !params.get(k) ||
@@ -68,6 +81,22 @@ export default function Discover() {
           ? b.rating - a.rating
           : b.year - a.year,
     );
+  const total = paged
+    ? (remote.data?.totalPages ?? 1)
+    : Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(requested, total);
+  if (paged && requested > total)
+    return (
+      <section className="page">
+        <p>Trang này không tồn tại.</p>
+        <Link className="btn" href={url("page", String(total))}>
+          Đến trang {total}
+        </Link>
+      </section>
+    );
+  const list = paged
+    ? filtered.slice(0, PAGE_SIZE)
+    : filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const category =
     name === "genres" ? "genre" : name === "countries" ? "country" : null;
   return (
@@ -109,15 +138,15 @@ export default function Discover() {
       )}
       {category && !params.get(category) && (
         <div className="tiles category-grid">
-          {options(movies, category).map((g) => (
+          {options(choices, category).map((g) => (
             <Link className="tile" key={g} href={url(category, g)}>
               <Art
                 src={
-                  movies.find(
+                  choices.find(
                     (m) =>
                       m[category] === g ||
                       (category === "country" && m.countryNames?.includes(g)),
-                  )!.cover
+                  )?.cover ?? "/images/0.webp"
                 }
               />
               <b>{g}</b>
@@ -156,7 +185,12 @@ export default function Discover() {
             onChange={(e) => router.replace(url(k, e.target.value))}
           >
             <option value="">{filters[k]}</option>
-            {options(movies, k).map((v) => (
+            {[
+              ...new Set([
+                ...options(choices, k),
+                ...(params.get(k) && k !== "country" ? [params.get(k)!] : []),
+              ]),
+            ].map((v) => (
               <option key={v}>{v}</option>
             ))}
           </select>
@@ -172,36 +206,41 @@ export default function Discover() {
         </select>
         <Link href={path}>Đặt lại</Link>
       </div>
-      {list.length > 0 &&
-        ["movies", "series", "anime", "search"].includes(name) && (
-          <Link
-            className="tile strip"
-            href={
-              (list[0].servers?.length === 0 ? "/movie/" : "/watch/") +
-              list[0].slug
-            }
-          >
-            <Art wide src={list[0].cover} />
-            <b>
-              <small>
-                {name === "search"
-                  ? "KẾT QUẢ PHÙ HỢP NHẤT"
-                  : "NỔI BẬT TUẦN NÀY"}
-              </small>
-              {list[0].title}
-              <span className="btn">
-                {list[0].servers?.length === 0 ? "Chi tiết" : "▶　Xem ngay"}
-              </span>
-            </b>
-          </Link>
-        )}
+      {list.length > 0 && ["series", "anime", "search"].includes(name) && (
+        <Link
+          className="tile strip"
+          href={
+            (list[0].servers?.length === 0 ? "/movie/" : "/watch/") +
+            list[0].slug
+          }
+        >
+          <Art wide src={list[0].cover} />
+          <b>
+            <small>
+              {name === "search" ? "KẾT QUẢ PHÙ HỢP NHẤT" : "NỔI BẬT TUẦN NÀY"}
+            </small>
+            {list[0].title}
+            <span className="btn">
+              {list[0].servers?.length === 0 ? "Chi tiết" : "▶　Xem ngay"}
+            </span>
+          </b>
+        </Link>
+      )}
+      {remote.data?.partial && (
+        <p role="status">
+          Một số phim chưa tải được.{" "}
+          <button onClick={() => void remote.refetch()}>Thử lại</button>
+        </p>
+      )}
       <h2>
         {actor
           ? "Phim có " + actor.name
           : list.length
             ? (name === "trending" ? Math.min(10, list.length) : list.length) +
               " phim"
-            : "Không tìm thấy phim phù hợp"}
+            : total > 1
+              ? "Không có phim phù hợp trên trang này"
+              : "Không tìm thấy phim phù hợp"}
       </h2>
       {name === "trending" && list.length ? (
         <div className="top-list">
@@ -221,31 +260,9 @@ export default function Discover() {
           ))}
         </div>
       ) : (
-        <Grid items={list.slice(0, limit)} />
+        list.length > 0 && <Grid items={list} />
       )}
-      {name !== "trending" && list.length > limit && (
-        <Link
-          scroll={false}
-          className="btn my-8"
-          href={url("limit", String(limit + 18))}
-        >
-          Xem thêm
-        </Link>
-      )}
-      {live && name !== "trending" && list.length <= limit && (
-        <div className="row my-6">
-          {remote.isError && <p>Không tải được dữ liệu VSMov.</p>}
-          {remote.isFetching ? (
-            <p>Đang tải phim…</p>
-          ) : (
-            (!remote.data || remote.hasNextPage) && (
-              <button onClick={() => void remote.fetchNextPage()}>
-                Tải thêm từ VSMov
-              </button>
-            )
-          )}
-        </div>
-      )}
+      {name !== "trending" && <Pagination page={page} total={total} />}
     </section>
   );
 }

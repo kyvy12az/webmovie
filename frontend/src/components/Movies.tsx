@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode, Mousewheel, Navigation } from "swiper/modules";
 import { Heart, Play, Plus, Info, Star, X } from "lucide-react";
 import { motion } from "motion/react";
+import { PAGE_SIZE } from "@/services/countries";
 import Link from "next/link";
 import type { MovieDetail as Film, WatchHistory } from "@/types";
 import { useData, useDominantColor } from "@/hooks/data";
@@ -233,12 +234,33 @@ export function MovieCard({ m }: { m: Film }) {
   );
 }
 export function Grid({ items }: { items: Film[] }) {
+  const [index, setIndex] = useState(0);
+  const count = Math.ceil(items.length / PAGE_SIZE);
+  const page = Math.min(index, Math.max(0, count - 1));
   return items.length ? (
-    <div className="gridMovies">
-      {items.map((m) => (
-        <MovieCard key={m.slug} m={m} />
-      ))}
-    </div>
+    <>
+      <div className="gridMovies">
+        {items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((m) => (
+          <MovieCard key={m.slug} m={m} />
+        ))}
+      </div>
+      {count > 1 && (
+        <div className="pagination">
+          <button disabled={!page} onClick={() => setIndex(page - 1)}>
+            Trước
+          </button>
+          <span>
+            Trang {page + 1} / {count}
+          </span>
+          <button
+            disabled={page + 1 >= count}
+            onClick={() => setIndex(page + 1)}
+          >
+            Sau
+          </button>
+        </div>
+      )}
+    </>
   ) : (
     <Empty />
   );

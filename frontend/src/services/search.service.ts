@@ -1,3 +1,4 @@
+import { countries } from "./countries";
 import { normalize } from "./api-client";
 import type { Movie } from "@/types";
 export function matches(m: Movie, q: string) {
@@ -18,11 +19,6 @@ export function field(m: Movie, k: Filter) {
   return String(k === "quality" ? m.source.quality : m[k]);
 }
 export function options(list: Movie[], k: Filter) {
-  return [
-    ...new Set(
-      list.flatMap((m) =>
-        k === "country" && m.countryNames ? m.countryNames : [field(m, k)],
-      ),
-    ),
-  ];
+  if (k === "country") return [...countries.values()];
+  return [...new Set(list.map((m) => field(m, k)))];
 }

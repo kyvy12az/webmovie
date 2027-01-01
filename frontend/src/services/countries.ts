@@ -20,8 +20,8 @@ export function isAnimationFrom(
     (!m.countryNames || m.countryNames.every((c) => c === country))
   );
 }
-export const vsmovCountries = new Set(["trung-quoc", "han-quoc"]);
-export const seriesCountries = [...vsmovCountries].map((code) =>
+export const seriesCountryCodes = new Set(["trung-quoc", "han-quoc"]);
+export const seriesCountries = [...seriesCountryCodes].map((code) =>
   countries.get(code)!,
 );
 export function isSeries(movie: {
@@ -43,7 +43,5 @@ export const live = process.env.NEXT_PUBLIC_MOVIE_SOURCE !== "demo";
 export function allowed(values: { slug: string }[] | undefined) {
   return !!values?.length && values.every((c) => countries.has(c.slug));
 }
-export const imagePattern =
-  /^https:\/\/(?:(?:team\.)?vsmov\.com\/storage|img\.nguonc\.com)\/images\//;
-export const embedPattern =
-  /^https:\/\/(?:[a-z0-9-]+\.)*(?:(?:streamvsmov|vsmov)\.com|streamc\.xyz)\//i;
+export const imagePattern = /^https:\/\/img\.nguonc\.com\/images\//;
+export const embedPattern = /^https:\/\/(?:[a-z0-9-]+\.)*streamc\.xyz\//i;

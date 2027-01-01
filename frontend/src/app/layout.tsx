@@ -30,7 +30,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="vi" className={inter.variable}>
       <head>
         <link rel="preconnect" href="https://img.nguonc.com" />
-        <link rel="preconnect" href="https://vsmov.com" />
       </head>
       <body>
         {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (

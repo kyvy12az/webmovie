@@ -27,7 +27,7 @@ import {
   isSeries,
   seriesCountries,
 } from "@/services/countries";
-import { useDiscovery } from "@/hooks/vsmov";
+import { useDiscovery } from "@/hooks/movie-catalog";
 import Loading from "@/app/loading";
 import { useRanking } from "@/hooks/community";
 export default function Discover() {

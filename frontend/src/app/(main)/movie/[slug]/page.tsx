@@ -1,5 +1,5 @@
 import { live } from "@/services/countries";
-import { getFilm } from "@/services/vsmov";
+import { getFilm } from "@/services/nguonc";
 import { get } from "@/services/api-client";
 export async function generateMetadata({
   params,

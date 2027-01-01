@@ -1,6 +1,6 @@
 "use client";
 import { Stream } from "@/components/Stream";
-import { useRemoteFilm } from "@/hooks/vsmov";
+import { useRemoteFilm } from "@/hooks/movie-catalog";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {

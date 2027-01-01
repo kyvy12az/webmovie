@@ -1,5 +1,16 @@
 import { z } from "zod";
-import { countries, allowed, embedPattern, imagePattern } from "./countries";
+import { movies as demo } from "@/mocks/data";
+import {
+  countries,
+  isAnimationFrom,
+  isSeries,
+  live,
+  PAGE_SIZE,
+  seriesCountryCodes,
+  allowed,
+  embedPattern,
+  imagePattern,
+} from "./countries";
 import { slugify } from "@/mocks/data";
 import type { MovieDetail } from "@/types";
 
@@ -51,7 +62,7 @@ async function load(path: string) {
   if (!res.ok) throw Error("Nguồn C " + res.status);
   return res.json();
 }
-export async function nguoncFilm(id: string): Promise<MovieDetail | null> {
+async function nguoncFilm(id: string): Promise<MovieDetail | null> {
   if (!/^[a-z0-9_-]{1,240}$/i.test(id)) return null;
   const data = await load("film/" + id);
   const parsed = detail.safeParse(data?.movie);
@@ -129,16 +140,22 @@ export async function nguoncFilm(id: string): Promise<MovieDetail | null> {
     subtitles: [],
   };
 }
-export async function nguoncCatalog(
-  page: number,
-  q: string,
-  country: string,
-  animation: boolean,
+export async function initialMovies() {
+  if (!live) return demo;
+  return (await catalog().catch(() => ({ movies: [] }))).movies;
+}
+export function getFilm(slug: string) {
+  return nguoncFilm(slug.replace(/^nguonc-/, ""));
+}
+export async function catalog(
+  page = 1,
+  q = "",
+  country = "",
+  animation = false,
   seriesOnly = false,
 ) {
-  const mixed = !country && !q && !animation;
-  // Nguồn C returns ten records per upstream page. Split each feed into five slices for the combined view.
-  const upstream = mixed ? Math.ceil(page / 5) : page;
+  if (country && !(seriesOnly ? seriesCountryCodes : countries).has(country))
+    throw Error("Quốc gia không hợp lệ");
   const paths = q
     ? ["search?keyword=" + encodeURIComponent(q) + "&"]
     : animation
@@ -146,49 +163,72 @@ export async function nguoncCatalog(
       : (country
           ? [country]
           : seriesOnly
-            ? ["trung-quoc", "han-quoc"]
+            ? [...seriesCountryCodes]
             : [...countries.keys()]
         ).map((c) => "quoc-gia/" + c + "?");
   const lists = await Promise.allSettled(
     paths.map(async (path) =>
-      list.parse(await load("films/" + path + "page=" + upstream)),
+      list.parse(await load("films/" + path + "page=" + page)),
     ),
   );
   const valid = lists.flatMap((r) =>
     r.status === "fulfilled" ? [r.value] : [],
   );
   if (!valid.length) throw Error("Không tải được Nguồn C");
-  const offset = ((page - 1) % 5) * 2;
+  const feeds = valid.filter((l) => page <= l.paginate.total_page);
   const ids = [
     ...new Set(
-      valid.flatMap((l) =>
-        upstream > l.paginate.total_page
-          ? []
-          : (mixed ? l.items.slice(offset, offset + 2) : l.items).map(
-              (a) => a.slug,
-            ),
-      ),
+      Array.from(
+        { length: Math.max(0, ...feeds.map((l) => l.items.length)) },
+        (_, i) => feeds.flatMap((l) => (l.items[i] ? [l.items[i].slug] : [])),
+      ).flat(),
     ),
   ];
   let partial = valid.length < paths.length;
-  const movies: MovieDetail[] = [];
+  const distinct = new Map<string, MovieDetail>();
+  let failed = 0;
   for (let i = 0; i < ids.length; i += 5) {
     const batch = await Promise.allSettled(ids.slice(i, i + 5).map(nguoncFilm));
     for (const r of batch) {
       if (r.status === "rejected") {
         partial = true;
+        failed++;
         continue;
       }
       const film = r.value;
       if (
         film &&
         (!country || film.countryNames?.includes(countries.get(country)!)) &&
-        (!animation || film.type === "anime")
-      )
-        movies.push(film);
+        (!seriesOnly || isSeries(film)) &&
+        (!animation ||
+          (country
+            ? isAnimationFrom(film, countries.get(country)!)
+            : film.type === "anime"))
+      ) {
+        const key = [
+          slugify(film.title) || film.slug,
+          film.year,
+          film.country,
+          film.type,
+        ].join(":");
+        if (
+          !distinct.has(key) ||
+          (!distinct.get(key)?.servers?.length && film.servers?.length)
+        )
+          distinct.set(key, film);
+      }
     }
   }
-  const totalPages =
-    Math.max(1, ...valid.map((l) => l.paginate.total_page)) * (mixed ? 5 : 1);
-  return { movies, partial, totalPages, more: page < totalPages };
+  if (ids.length && failed === ids.length)
+    throw Error("Không tải được chi tiết phim");
+  const totalPages = Math.min(
+    2000,
+    Math.max(1, ...valid.map((l) => l.paginate.total_page)),
+  );
+  return {
+    movies: [...distinct.values()].slice(0, PAGE_SIZE),
+    partial,
+    totalPages,
+    more: page < totalPages,
+  };
 }

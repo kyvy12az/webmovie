@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { initialMovies } from "@/services/vsmov";
+import { initialMovies } from "@/services/nguonc";
 export const dynamic = "force-dynamic";
 import { Art } from "@/components/common";
 import { Button } from "@/components/ui/button";

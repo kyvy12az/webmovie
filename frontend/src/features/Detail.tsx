@@ -9,7 +9,7 @@ import { Meta, Like, PlaylistButton, Rail } from "@/components/Movies";
 import { Dialog } from "@/components/ui/dialog";
 import { Art, HeroArt } from "@/components/common";
 import type { MovieDetail } from "@/types";
-import { useRemoteFilm } from "@/hooks/vsmov";
+import { useRemoteFilm } from "@/hooks/movie-catalog";
 import Loading from "@/app/loading";
 export function Episodes({ m }: { m: MovieDetail }) {
   const [s, set] = useState(0),
@@ -81,8 +81,7 @@ export default function Detail() {
         <div className="copy">
           <strong>
             MORIFLIX　/　{m.original.toUpperCase()}
-            {m.servers &&
-              (m.slug.startsWith("nguonc-") ? " · NGUỒN C" : " · VSMOV")}
+            {m.servers && " · NGUỒN C"}
           </strong>
           <h1>{m.title.toUpperCase()}</h1>
           <Meta

@@ -1,5 +1,5 @@
-import { catalog, getFilm } from "@/services/vsmov";
-import { countries, vsmovCountries } from "@/services/countries";
+import { catalog, getFilm } from "@/services/nguonc";
+import { countries, seriesCountryCodes } from "@/services/countries";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams,
     seriesOnly = p.get("type") === "series",
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     page < 1 ||
     page > 2000 ||
     q.length > 120 ||
-    (country && !(seriesOnly ? vsmovCountries : countries).has(country)) ||
+    (country && !(seriesOnly ? seriesCountryCodes : countries).has(country)) ||
     (seriesOnly && (slug || p.get("genre") === "hoat-hinh"))
   )
     return new Response(null, { status: 400 });

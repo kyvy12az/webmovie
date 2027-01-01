@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { resources } from "@/services/resources";
 import { type DB } from "@/services/api-client";
 import { live } from "@/services/countries";
-import { fetchCatalog } from "./vsmov";
+import { fetchCatalog } from "./movie-catalog";
 import { toast } from "sonner";
 export function useData<K extends keyof DB>(key: K) {
   const client = useQueryClient(),

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { catalog, getFilm } from "../src/services/vsmov";
+import { catalog, getFilm } from "../src/services/nguonc";
 import { isSeries } from "../src/services/countries";
 test("series excludes animation, single films and unsupported countries", () => {
   const film = { type: "series", genre: "Chính kịch", country: "Trung Quốc" };
@@ -15,7 +15,7 @@ test("series excludes animation, single films and unsupported countries", () => 
 });
 import { GET } from "../src/app/api/catalog/route";
 
-test("VSMov restricts lists, searches and direct detail URLs to Chinese and Korean series", async () => {
+test("Nguồn C only: country, series, search and detail filters", async () => {
   const original = globalThis.fetch;
   const calls: URL[] = [];
   const data: Record<string, [string, string[]]> = {
@@ -32,40 +32,63 @@ test("VSMov restricts lists, searches and direct detail URLs to Chinese and Kore
       const url = new URL(String(input));
       calls.push(url);
       const slug = url.pathname.split("/").pop()!;
-      if (url.pathname.includes("/phim/")) {
+      if (url.pathname.includes("/film/")) {
         const [type, codes] = data[slug];
         return Response.json({
           movie: {
             slug,
             name: slug,
-            type,
-            country: codes.map((slug) => ({ slug })),
+            category: {
+              country: {
+                group: { name: "Quốc gia" },
+                list: codes.map((name) => ({ name })),
+              },
+              format: {
+                group: { name: "Định dạng" },
+                list: [{ name: type === "series" ? "Phim bộ" : "Phim lẻ" }],
+              },
+            },
           },
         });
       }
       return Response.json({
         items: Object.keys(data).map((slug) => ({ slug })),
-        pagination: { totalPages: 4 },
+        paginate: { total_page: 4 },
       });
     };
-    const page = await catalog(2);
-    expect(page.movies.map((m) => m.slug)).toEqual(["cn", "kr", "shared"]);
+    const page = await catalog(2, "", "", false, true);
+    expect(page.movies.map((m) => m.slug)).toEqual([
+      "nguonc-cn",
+      "nguonc-kr",
+      "nguonc-shared",
+    ]);
     expect(page.totalPages).toBe(4);
     expect(
       calls
-        .filter((u) => u.hostname === "vsmov.com")
-        .slice(0, 2)
-        .map((u) => u.search),
-    ).toEqual(["?limit=10&page=2", "?limit=10&page=2"]);
+        .filter((u) => u.pathname.includes("/quoc-gia/"))
+        .map((u) => u.pathname + u.search),
+    ).toEqual([
+      "/api/films/quoc-gia/trung-quoc?page=2",
+      "/api/films/quoc-gia/han-quoc?page=2",
+    ]);
     const search = await catalog(1, "phim", "han-quoc");
-    expect(search.movies.map((m) => m.slug)).toEqual(["kr", "shared"]);
+    expect(search.movies.map((m) => m.slug)).toEqual([
+      "nguonc-kr",
+      "nguonc-single",
+      "nguonc-shared",
+    ]);
     expect(
       calls
-        .find((u) => u.pathname.endsWith("/tim-kiem"))
-        ?.searchParams.get("limit"),
-    ).toBe("20");
-    expect(await getFilm("single")).toBeNull();
+        .find((u) => u.pathname.endsWith("/search"))
+        ?.searchParams.get("keyword"),
+    ).toBe("phim");
+    expect((await getFilm("cn"))?.slug).toBe("nguonc-cn");
+    expect((await getFilm("nguonc-single"))?.type).toBe("movies");
     expect(await getFilm("mixed")).toBeNull();
+    expect(await getFilm("unknown")).toBeNull();
+    expect(calls.every((u) => u.origin === "https://phim.nguonc.com")).toBe(
+      true,
+    );
     for (const query of [
       "country=thai-lan",
       "country=viet-nam",

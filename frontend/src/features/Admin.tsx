@@ -345,7 +345,7 @@ export default function Admin() {
                 ))}
               </select>
               {p.endsWith("movies") &&
-                (live ? <span>VSMov & Nguồn C · Chỉ đọc</span> : <Editor />)}
+                (live ? <span>Nguồn C · Chỉ đọc</span> : <Editor />)}
             </div>
             <div className="overflow-x-auto">
               <table>

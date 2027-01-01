@@ -15,7 +15,7 @@ test("live catalog and embedded episodes", async ({ page, request }) => {
   expect(r.status()).toBe(200);
   const films: MovieDetail[] = (await r.json()).movies;
   console.log(
-    "VSMov",
+    "Nguồn C",
     films.length,
     films.map((m) => [
       m.country,
@@ -29,8 +29,13 @@ test("live catalog and embedded episodes", async ({ page, request }) => {
   expect(
     [...origins].every((c) => [...countries.values()].includes(c)),
   ).toBeTruthy();
-  expect(films.some((m) => m.slug.startsWith("nguonc-"))).toBeTruthy();
-  expect(films.some((m) => !m.slug.startsWith("nguonc-"))).toBeTruthy();
+  expect(
+    films.every(
+      (m) =>
+        m.slug.startsWith("nguonc-") &&
+        m.servers?.every((s) => s.name.startsWith("Nguồn C")),
+    ),
+  ).toBeTruthy();
   expect((await request.get(origin + "/api/catalog?country=my")).status()).toBe(
     400,
   );

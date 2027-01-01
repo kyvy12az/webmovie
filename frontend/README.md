@@ -2,12 +2,12 @@
 
 ## Danh mục phim trực tuyến
 
-Mặc định Next.js lấy dữ liệu từ [Nguồn C](https://phim.nguonc.com/api-document) và [VSMov](https://vsmov.com/api-document) qua /api/catalog. Cần kết nối Internet. Giá trị NEXT_PUBLIC_MOVIE_SOURCE=demo chuyển sang dữ liệu mẫu sau khi khởi động lại hoặc build lại. NEXT_PUBLIC_USE_MOCK điều khiển các dịch vụ tài khoản và thư viện riêng.
+Mặc định Next.js lấy dữ liệu từ [Nguồn C](https://phim.nguonc.com/api-document) qua /api/catalog. Cần kết nối Internet. Giá trị NEXT_PUBLIC_MOVIE_SOURCE=demo chuyển sang dữ liệu mẫu sau khi khởi động lại hoặc build lại.
 
-- Nguồn C hỗ trợ Trung Quốc, Hàn Quốc và Nhật Bản. VSMov giữ bộ lọc phim bộ Trung Quốc và Hàn Quốc. Phim có quốc gia ngoài phạm vi nguồn tương ứng bị loại.
+- Nguồn C hỗ trợ Trung Quốc, Hàn Quốc và Nhật Bản. Trang Phim bộ chỉ lấy phim bộ Trung Quốc và Hàn Quốc. Phim có quốc gia ngoài phạm vi nguồn tương ứng bị loại.
 - /hoathinh3d chỉ hiển thị hoạt hình Trung Quốc. /anime chỉ hiển thị hoạt hình Nhật Bản. Nhãn này có thể gồm cả 2D. Thử /hoathinh3d?page=2 hoặc /api/catalog?genre=hoat-hinh.
-- Mỗi trang tối đa 30 phim. Danh sách có thể ngắn hơn sau khi kiểm tra quốc gia và loại trùng theo tên, năm, quốc gia chính và loại phim. Nếu một nguồn bị lỗi, ứng dụng vẫn hiển thị kết quả từ nguồn còn lại. Dữ liệu API được lưu đệm 15 phút.
-- Đường dẫn phim Nguồn C có tiền tố nguonc-. Trình phát nhúng do nhà cung cấp quản lý. Lịch sử lưu tập đã mở. Các điều khiển và vị trí phát theo giây của trình phát demo không áp dụng cho iframe.
+- Mỗi trang tối đa 30 phim. Danh sách có thể ngắn hơn sau khi kiểm tra quốc gia và loại trùng theo tên, năm, quốc gia chính và loại phim. Dữ liệu API được lưu đệm 15 phút.
+- Đường dẫn phim Nguồn C có tiền tố nguonc-. Liên kết cũ chỉ mở được khi Nguồn C có cùng slug. Trình phát nhúng do nhà cung cấp quản lý. Lịch sử lưu tập đã mở. Các điều khiển và vị trí phát theo giây của trình phát demo không áp dụng cho iframe.
 
 Frontend tiếng Việt chạy độc lập. Dự án dùng Next.js App Router, TypeScript strict, Tailwind CSS, các thành phần UI theo cấu trúc shadcn/ui với Radix, Lucide, GSAP, Swiper, Motion, Zustand, TanStack Query, React Hook Form, Zod, HLS.js, node-vibrant, Recharts và React Flow.
 

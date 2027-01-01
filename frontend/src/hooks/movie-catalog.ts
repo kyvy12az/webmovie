@@ -90,7 +90,7 @@ export async function fetchCatalog(client: QueryClient) {
     );
     for (const m of items) if (m) extra.push(m);
   }
-  return [...first.movies, ...extra];
+  return mergeMovies(first.movies, extra);
 }
 export function useRemoteFilm(
   slug: string | undefined,
@@ -99,7 +99,9 @@ export function useRemoteFilm(
   parallel = false,
 ) {
   const client = useQueryClient();
-  const existing = items.find((a) => a.slug === slug);
+  const existing = items.find(
+    (a) => a.slug === slug || (live && a.slug === "nguonc-" + slug),
+  );
   const q = useQuery({
     queryKey: ["film", slug],
     enabled: live && !!slug && !existing && (parallel || !loading),
@@ -122,7 +124,7 @@ type PagingOptions = {
   filters: Partial<Record<Filter, string>>;
   scan: number;
 };
-// Both providers paginate before applying our restrictions. Keep a stable order
+// Nguồn C paginates before applying our restrictions. Keep a stable order
 // across batches and count only distinct, eligible titles toward UI pages.
 async function filteredPage(
   client: QueryClient,
@@ -143,7 +145,7 @@ async function filteredPage(
     queryKey: ["filtered-batch", opts.animation, q, code],
   }).length;
   const width = opts.animation ? 4 : 1;
-  const maxBatches = cached + opts.scan * (opts.animation ? 40 : 5);
+  const maxBatches = cached + opts.scan * (opts.animation ? 40 : 12);
   while (more && eligible.length <= end && batch < maxBatches) {
     signal.throwIfAborted();
     const results = await Promise.all(

@@ -3,7 +3,7 @@ export { normalize, slugify, seasons } from "@/mocks/data";
 export type { DB };
 import type { Account } from "./account";
 import { live, countries } from "./countries";
-const prefix = live ? "mori:vsmov:" : "mori:";
+const prefix = live ? "mori:nguonc:" : "mori:";
 let account: Account | undefined;
 export function currentAccount() {
   return account;
@@ -18,7 +18,11 @@ export function read<K extends keyof DB>(key: K): DB[K] {
   if (account && personal(key))
     return (account.read(key) ?? (key === "chats" ? [[]] : [])) as DB[K];
   const value =
-    typeof window !== "undefined" && localStorage.getItem(prefix + key);
+    typeof window !== "undefined" &&
+    (localStorage.getItem(prefix + key) ??
+      (live && personal(key)
+        ? localStorage.getItem("mori:vsmov:" + key)
+        : null));
   if (value) {
     if (key === "movies") {
       const stored: DB["movies"] = JSON.parse(value);

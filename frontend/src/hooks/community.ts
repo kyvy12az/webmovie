@@ -2,7 +2,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { social } from "@/services/community";
-import { fetchFilm } from "./vsmov";
+import { fetchFilm } from "./movie-catalog";
 import { useAuthStore } from "@/stores";
 import type { MovieDetail } from "@/types";
 export type Entry = {

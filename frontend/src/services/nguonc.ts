@@ -174,7 +174,10 @@ export async function catalog(
   const valid = lists.flatMap((r) =>
     r.status === "fulfilled" ? [r.value] : [],
   );
-  if (!valid.length) throw Error("Không tải được Nguồn C");
+  if (!valid.length) {
+    const failure = lists.find((r) => r.status === "rejected");
+    throw failure?.reason ?? Error("Không tải được Nguồn C");
+  }
   const feeds = valid.filter((l) => page <= l.paginate.total_page);
   const ids = [
     ...new Set(

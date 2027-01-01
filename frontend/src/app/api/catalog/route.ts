@@ -30,7 +30,11 @@ export async function GET(req: Request) {
       status: data ? 200 : 404,
       headers: { "Cache-Control": "public, max-age=120, s-maxage=600" },
     });
-  } catch {
+  } catch (error) {
+    console.error(
+      "Nguồn C:",
+      error instanceof Error ? error.message.slice(0, 150) : "unknown",
+    );
     return Response.json(
       { error: "Không kết nối được nguồn phim" },
       { status: 502 },

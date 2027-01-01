@@ -25,7 +25,7 @@ export function useData<K extends keyof DB>(key: K) {
         }
         return resources[key].list();
       },
-      throwOnError: true,
+      throwOnError: key !== "movies" && key !== "actors",
     });
   function save(value: DB[K], msg = "Đã lưu") {
     resources[key]
@@ -37,7 +37,13 @@ export function useData<K extends keyof DB>(key: K) {
       })
       .catch(() => toast.error("Không thể lưu"));
   }
-  return [q.data ?? ([] as unknown as DB[K]), save, q.isLoading] as const;
+  return [
+    q.data ?? ([] as unknown as DB[K]),
+    save,
+    q.isLoading,
+    q.isError,
+    q.refetch,
+  ] as const;
 }
 export function useDominantColor(url: string) {
   return (

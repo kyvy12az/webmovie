@@ -129,7 +129,7 @@ export function Hero({ items }: { items: MovieDetail[] }) {
   );
 }
 export default function Home() {
-  const [movies, , loading] = useData("movies"),
+  const [movies, , loading, failed, retry] = useData("movies"),
     [history] = useData("history"),
     [period, set] = useState(0),
     [fav] = useData("favorites");
@@ -138,7 +138,16 @@ export default function Home() {
   if (!movies.length)
     return (
       <section className="page">
-        <Empty />
+        {failed ? (
+          <>
+            <h1>Chưa tải được danh sách phim</h1>
+            <button className="btn" onClick={() => void retry()}>
+              Thử lại
+            </button>
+          </>
+        ) : (
+          <Empty />
+        )}
       </section>
     );
   const watched = history

@@ -8,7 +8,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const m = live
-    ? await getFilm(slug)
+    ? await getFilm(slug).catch(() => null)
     : (await get("movies")).find((x) => x.slug === slug);
   return {
     title: m?.title ?? "Phim",

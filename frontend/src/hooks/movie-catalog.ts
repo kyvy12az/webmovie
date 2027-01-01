@@ -25,6 +25,28 @@ type Page = {
   partial: boolean;
   scanMore?: boolean;
 };
+// Avoid a series of failed proxy calls when the upstream is unreachable from Vercel.
+let directUntil = 0;
+async function requestCatalog<T>(
+  query: string,
+  direct: () => Promise<T>,
+): Promise<T> {
+  if (Date.now() >= directUntil) {
+    const response = await fetch("/api/catalog?" + query).catch(() => null);
+    if (response && response.status < 500) {
+      if (response.status === 404) return null as T;
+      if (!response.ok) throw Error("Yêu cầu phim không hợp lệ");
+      return response.json();
+    }
+    directUntil = Date.now() + 60000;
+  }
+  try {
+    return await direct();
+  } catch (error) {
+    directUntil = 0;
+    throw error;
+  }
+}
 async function fetchPage(
   page: number,
   q = "",
@@ -32,27 +54,26 @@ async function fetchPage(
   genre = "",
   seriesOnly = false,
 ): Promise<Page> {
-  const r = await fetch(
-    "/api/catalog?" +
-      new URLSearchParams({
-        page: String(page),
-        q,
-        country,
-        genre,
-        ...(seriesOnly ? { type: "series" } : {}),
-      }),
-  );
-  if (!r.ok) throw Error("Không tải được danh sách phim");
-  return r.json();
+  const query = new URLSearchParams({
+    page: String(page),
+    q,
+    country,
+    genre,
+    ...(seriesOnly ? { type: "series" } : {}),
+  });
+  return requestCatalog<Page>(query.toString(), async () => {
+    const { catalog } = await import("@/services/nguonc");
+    return catalog(page, q, country, genre === "hoat-hinh", seriesOnly);
+  });
 }
 export function mergeMovies(...groups: MovieDetail[][]) {
   return [...new Map(groups.flat().map((m) => [m.slug, m])).values()];
 }
 export async function fetchFilm(slug: string): Promise<MovieDetail | null> {
-  const r = await fetch("/api/catalog?slug=" + encodeURIComponent(slug));
-  if (r.status === 404) return null;
-  if (!r.ok) throw Error("Không tải được phim");
-  return r.json();
+  return requestCatalog("slug=" + encodeURIComponent(slug), async () => {
+    const { getFilm } = await import("@/services/nguonc");
+    return getFilm(slug);
+  });
 }
 function pageQuery(page: number, keyword = "", code = "", genre = "") {
   return {

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { format, subDays, subMonths } from "date-fns";
-import { useProfileStore, useSettingsStore, useAuthStore } from "@/stores";
+import { useSettingsStore } from "@/stores";
 import {
   useMovies,
   useFavorites,
@@ -14,16 +14,15 @@ import {
 } from "@/hooks/catalog";
 import { useData } from "@/hooks/data";
 import { Grid, Continue, PlaylistButton } from "@/components/Movies";
-import { SignOutButton, UserButton } from "@clerk/nextjs";
+import Profile from "./Profile";
 import { links } from "@/components/Header";
 import { Art, Empty } from "@/components/common";
 import { Confirm, Dialog } from "@/components/ui/dialog";
-import { Edit } from "./Auth";
+
 export const Chart = dynamic(() => import("@/components/Chart"), {
   ssr: false,
 });
 export default function Library() {
-  const signedIn = useAuthStore((s) => s.signedIn);
   const page = usePathname().slice(1),
     [movies] = useMovies(),
     [fav] = useFavorites(),
@@ -34,12 +33,9 @@ export default function Library() {
     [period, set] = useState(7),
     [rename, change] = useState(""),
     settings = useSettingsStore(),
-    { index, profiles } = useProfileStore(),
-    email = useAuthStore((s) => s.email),
-    profile = profiles[index],
-    avatar = "/images/" + profile.avatar + ".webp",
     [kind, selectKind] = useState(""),
     [unread, onlyUnread] = useState(false);
+  if (page === "profile") return <Profile />;
   const favorites = movies.filter((m) => fav.includes(m.slug));
   const total = history.reduce((n, h) => n + h.time, 0);
   const metrics = (
@@ -73,63 +69,23 @@ export default function Library() {
     <section
       className={"page library " + (page === "settings" ? "preferences" : "")}
     >
-      {page !== "profile" && (
-        <>
-          <strong>
-            {page === "settings"
-              ? "TÀI KHOẢN"
-              : page === "notifications"
-                ? "HỘP THƯ"
-                : "THƯ VIỆN CÁ NHÂN"}
-          </strong>
-          <h1>
-            {page === "favorites"
-              ? "Phim yêu thích"
-              : page === "history"
-                ? "Lịch sử xem"
-                : page === "profile/statistics"
-                  ? "Thống kê cá nhân"
-                  : links[page]}
-          </h1>
-        </>
-      )}
+      <strong>
+        {page === "settings"
+          ? "TÀI KHOẢN"
+          : page === "notifications"
+            ? "HỘP THƯ"
+            : "THƯ VIỆN CÁ NHÂN"}
+      </strong>
+      <h1>
+        {page === "favorites"
+          ? "Phim yêu thích"
+          : page === "history"
+            ? "Lịch sử xem"
+            : page === "profile/statistics"
+              ? "Thống kê cá nhân"
+              : links[page]}
+      </h1>
       {page === "settings" && nav}
-      {page === "profile" && (
-        <>
-          <div className="profile-cover row">
-            <div className="portrait">
-              <Art src={avatar} />
-            </div>
-            <div>
-              <h2>{profile.name}</h2>
-              <p>{email || "Khách"}</p>
-              <Edit key={profile.name + profile.avatar} index={index} />{" "}
-              {signedIn ? (
-                <>
-                  <UserButton />
-                  <SignOutButton>
-                    <button>Đăng xuất</button>
-                  </SignOutButton>
-                </>
-              ) : (
-                <Link href="/login">Đăng nhập</Link>
-              )}
-            </div>
-          </div>
-          {metrics}
-          <h2>Xem gần đây</h2>
-          <div className="tiles">
-            {history.slice(0, 4).map((h) => {
-              const m = movies.find((a) => a.slug === h.slug);
-              return m ? (
-                <Continue key={h.slug + h.episode} h={h} m={m} />
-              ) : null;
-            })}
-          </div>
-          <h2>Phim yêu thích</h2>
-          <Grid items={favorites} />
-        </>
-      )}
       {page === "favorites" && (
         <>
           <div className="row film-tabs my-6">
@@ -184,7 +140,20 @@ export default function Library() {
           <div className="album-grid">
             {lists.map((a, i) => (
               <section key={a.name}>
-                <details>
+                <details
+                  id={"playlist-" + i}
+                  ref={(el) => {
+                    if (
+                      el &&
+                      location.hash === "#" + el.id &&
+                      !el.dataset.initialized
+                    ) {
+                      el.open = true;
+                      el.dataset.initialized = "true";
+                      el.scrollIntoView({ block: "center" });
+                    }
+                  }}
+                >
                   <summary>
                     <span className="album-art">
                       {a.movies

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   usePathname,
   useParams,
@@ -8,13 +8,30 @@ import {
 } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Mic, Video, Smile, Send } from "lucide-react";
+import {
+  MicOff,
+  VideoOff,
+  PanelRightClose,
+  PanelRightOpen,
+  UserPlus,
+  LogOut,
+  Users,
+  Crown,
+  MessageCircle,
+  MessagesSquare,
+  Clapperboard,
+  Mic,
+  Video,
+  Smile,
+  Send,
+} from "lucide-react";
 import { Stream } from "@/components/Stream";
 import { Player } from "./Watch";
 import { useWatchPartyStore } from "@/stores";
 import { useData } from "@/hooks/data";
 import { Art } from "@/components/common";
 import type { ChatMessage } from "@/types";
+import "./party.css";
 import Loading from "@/app/loading";
 export default function Party() {
   const router = useRouter(),
@@ -32,6 +49,11 @@ export default function Party() {
     [emoji, setEmoji] = useState(false),
     [msgs, post] = useState<ChatMessage[]>([]),
     chat = useWatchPartyStore((s) => s.chat);
+  const feed = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = feed.current;
+    if (el) el.scrollTop = members ? 0 : el.scrollHeight;
+  }, [members, msgs, chat]);
   if (pending || loading) return <Loading />;
   if (!movies.length) return <p className="page">Chưa có phim phát được.</p>;
   const room = rooms.find(
@@ -122,132 +144,204 @@ export default function Party() {
           <button className="btn">Tạo phòng</button>
         </form>
       ) : room ? (
-        <>
-          <div className={chat ? "room" : "solo-room"}>
-            <div>
+        <div className="wp">
+          <div className="wp-top">
+            <div className="wp-title">
+              <span>
+                <Clapperboard />
+              </span>
+              <div>
+                <small>PHÒNG XEM CHUNG · {room.id}</small>
+                <h1>{room.name}</h1>
+              </div>
+            </div>
+            <div className="wp-actions">
+              <button
+                className="wp-invite"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(location.href);
+                    toast.success("Đã sao chép liên kết demo");
+                  } catch {
+                    toast.error("Không thể sao chép liên kết");
+                  }
+                }}
+              >
+                <UserPlus />
+                Mời bạn
+              </button>
+              <button
+                aria-label={chat ? "Ẩn chat" : "Mở chat"}
+                title={chat ? "Ẩn chat" : "Mở chat"}
+                onClick={() => useWatchPartyStore.setState({ chat: !chat })}
+              >
+                {chat ? <PanelRightClose /> : <PanelRightOpen />}
+              </button>
+              <Link
+                href="/watch-party"
+                aria-label="Rời phòng"
+                title="Rời phòng"
+              >
+                <LogOut />
+                <span>Rời phòng</span>
+              </Link>
+            </div>
+          </div>
+          <div className={chat ? "wp-grid" : "wp-wide"}>
+            <div className="wp-stage">
               {m.servers ? (
                 <Stream m={m} episode={room.episode} />
               ) : (
                 <Player key={room.id} m={m} episode={room.episode} />
               )}
-              <h1>{room.name}</h1>
-              <p>
-                Chủ phòng • {room.members[0].name} · Đồng bộ mô phỏng · Điều
-                khiển • {room.control}
-              </p>
-
-              <div className="row my-5">
-                <button onClick={() => setMic(!mic)}>
-                  <Mic /> {mic ? "Bật" : "Tắt"}
-                </button>
-                <button onClick={() => setCam(!cam)}>
-                  <Video /> {cam ? "Bật" : "Tắt"}
-                </button>
-                <button
-                  onClick={() =>
-                    navigator.clipboard
-                      .writeText(location.href)
-                      .then(() => toast.success("Đã sao chép liên kết demo"))
-                  }
-                >
-                  Mời • {room.id}
-                </button>
-                <button
-                  onClick={() => useWatchPartyStore.setState({ chat: !chat })}
-                >
-                  {chat ? "Ẩn" : "Mở"} chat
-                </button>
-                <Link href="/watch-party">Rời phòng</Link>
+              <div className="wp-info">
+                <div>
+                  <h2>{m.title}</h2>
+                  <p>
+                    Tập {room.episode.split("-").pop()} · Điều khiển bởi{" "}
+                    {room.control.toLowerCase()} · Đồng bộ mô phỏng
+                  </p>
+                </div>
+                <div className="wp-actions">
+                  <button
+                    aria-label="Micro mô phỏng"
+                    aria-pressed={mic}
+                    onClick={() => setMic(!mic)}
+                  >
+                    {mic ? <Mic /> : <MicOff />}
+                  </button>
+                  <button
+                    aria-label="Camera mô phỏng"
+                    aria-pressed={cam}
+                    onClick={() => setCam(!cam)}
+                  >
+                    {cam ? <Video /> : <VideoOff />}
+                  </button>
+                </div>
               </div>
             </div>
             {chat && (
-              <div className="panel party-chat">
-                <div className="film-tabs row">
+              <aside className="wp-chat">
+                <div className="wp-tabs">
                   <button
-                    className={!members ? "btn" : ""}
+                    aria-pressed={!members}
                     onClick={() => showMembers(false)}
                   >
+                    <MessageCircle />
                     Trò chuyện
                   </button>
                   <button
-                    className={members ? "btn" : ""}
-                    onClick={() => showMembers(true)}
+                    aria-pressed={members}
+                    onClick={() => {
+                      showMembers(true);
+                      setEmoji(false);
+                    }}
                   >
-                    Thành viên · {room.members.length}
+                    <Users />
+                    Thành viên <small>{room.members.length}</small>
                   </button>
                 </div>
-                <div className="messages">
+                <div
+                  className="wp-feed"
+                  role={members ? "list" : "log"}
+                  ref={feed}
+                >
                   {members ? (
-                    room.members.map((a) => (
-                      <p key={a.name}>
+                    room.members.map((a, i) => (
+                      <div role="listitem" className="wp-person" key={i}>
+                        <span>{a.name.slice(0, 1)}</span>
                         {a.name}
-                        {a.host ? " · Chủ phòng" : ""}
-                      </p>
+                        {a.host && (
+                          <small>
+                            <Crown />
+                            Chủ phòng
+                          </small>
+                        )}
+                      </div>
                     ))
                   ) : (
                     <>
+                      {!msgs.length && room.id !== "MORI0" && (
+                        <div className="wp-empty">
+                          <MessagesSquare />
+                          <b>Chưa có tin nhắn</b>
+                          <p>Gửi lời chào để bắt đầu trò chuyện.</p>
+                        </div>
+                      )}
                       {room.id === "MORI0" &&
                         [
                           "Mọi người nghe rõ không?",
                           "Rõ rồi nha!",
                           "Cảnh này đẹp quá.",
                         ].map((s, i) => (
-                          <div className="row" key={s}>
+                          <div className="wp-person" key={s}>
                             <span className="avatar">
                               <Art
                                 src={"/images/" + [16, 17, 3][i] + ".webp"}
                               />
                             </span>
-                            <p>
+                            <div>
                               <b>{["Minh", "An", "Đạt"][i]}</b>
-                              <br />
-                              {s}
-                            </p>
+                              <p>{s}</p>
+                            </div>
                           </div>
                         ))}
                       {msgs.map((a, i) => (
-                        <p key={i}>
-                          {a.from} • {a.text}
+                        <p className="wp-own" key={i}>
+                          {a.text}
                         </p>
                       ))}
                     </>
                   )}
                 </div>
-                <form
-                  className="row"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    send(text);
-                    showMembers(false);
-                  }}
-                >
-                  <input
-                    className="min-w-0 flex-1"
-                    value={text}
-                    onChange={(e) => input(e.target.value)}
-                    placeholder="Nhắn tin"
-                  />
-                  <button aria-label="Gửi">
-                    <Send />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Cảm xúc"
-                    onClick={() => setEmoji(!emoji)}
-                  >
-                    <Smile />
-                  </button>
-                </form>
-                {emoji &&
-                  ["❤️", "👏", "😂", "😮"].map((t) => (
-                    <button key={t} onClick={() => send(t)}>
-                      {t}
-                    </button>
-                  ))}
-              </div>
+                {!members && (
+                  <div className="wp-bottom">
+                    {emoji && (
+                      <div className="wp-reactions">
+                        {["❤️", "👏", "😂", "😮", "🔥", "😍"].map((t) => (
+                          <button
+                            key={t}
+                            onClick={() => {
+                              send(t);
+                              setEmoji(false);
+                            }}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        send(text);
+                        setEmoji(false);
+                      }}
+                    >
+                      <button
+                        type="button"
+                        aria-label="Cảm xúc"
+                        aria-expanded={emoji}
+                        onClick={() => setEmoji(!emoji)}
+                      >
+                        <Smile />
+                      </button>
+                      <input
+                        value={text}
+                        onChange={(e) => input(e.target.value)}
+                        aria-label="Tin nhắn"
+                        placeholder="Nhắn tin…"
+                      />
+                      <button aria-label="Gửi" disabled={!text.trim()}>
+                        <Send />
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </aside>
             )}
           </div>
-        </>
+        </div>
       ) : (
         <>
           <strong>XEM CÙNG BẠN BÈ</strong>

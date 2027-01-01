@@ -142,25 +142,6 @@
   color: white;
   margin: 14px 0 0;
 }
-.profile-cover {
-  background:
-    linear-gradient(90deg, #09090dfc, #09090d60),
-    linear-gradient(0deg, var(--bg), transparent),
-    url("/images/waves.webp") center 54% / cover;
-  gap: 32px;
-  padding: 144px var(--pad) 68px;
-  margin: -126px calc(-1 * var(--pad)) 24px;
-}
-.profile-cover .portrait {
-  width: clamp(100px, 12vw, 164px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.profile-cover h2 {
-  font-size: clamp(32px, 3vw, 48px);
-  margin: 0;
-}
 .preferences .stack {
   max-width: none;
   padding: clamp(20px, 3vw, 42px);
@@ -305,47 +286,6 @@
 .party > .row input {
   height: 52px;
 }
-.party:has(.room, .solo-room) {
-  padding: 0;
-}
-.party .room {
-  gap: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(374px, 28%);
-  min-height: 100dvh;
-}
-.party :is(.room, .solo-room) > div:first-child > :not(.player) {
-  margin-inline: var(--pad);
-}
-.party :is(.room, .solo-room) h1 {
-  margin-top: 40px;
-}
-.party :is(.room, .solo-room) p {
-  color: var(--success);
-}
-.party-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 26px 20px;
-  border-radius: 0;
-}
-.party-chat .messages {
-  flex: 1;
-  overflow: auto;
-  max-height: 74vh;
-}
-.party .party-chat p {
-  color: var(--sub);
-}
-.party-chat b {
-  color: white;
-}
-.party-chat .film-tabs button {
-  padding: 10px 14px;
-}
-.party-chat form button {
-  padding: 10px;
-}
 .party .tile b {
   background: #09090dbe;
   top: 18px;
@@ -454,13 +394,6 @@
   }
 }
 @media (max-width: 999px) {
-  .party .room {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .party-chat {
-    min-height: 360px;
-    margin-top: 20px;
-  }
   .album-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -468,11 +401,6 @@
 @media (max-width: 760px) {
   .page:not(.screening, .party, .profiles) {
     padding-top: 86px;
-  }
-  .profile-cover {
-    margin-top: -86px;
-    padding-top: 114px;
-    gap: 16px;
   }
   .metrics .panel {
     padding: 16px;

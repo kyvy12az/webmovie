@@ -13,7 +13,7 @@ test("guest cannot sign in by entering an email in storage", async ({
   await expect(page.locator("input[type=password]")).toHaveCount(0);
   await page.goto("http://localhost:3421/profile");
   await expect(
-    page.locator("main").getByText("Khách", { exact: true }),
+    page.locator("main").getByText("Hồ sơ khách", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("fake@example.com")).toHaveCount(0);
 });

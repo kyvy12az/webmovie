@@ -9,7 +9,13 @@ import { toast } from "sonner";
 import { Art } from "@/components/common";
 import { Dialog } from "@/components/ui/dialog";
 import { useAuthStore, useProfileStore } from "@/stores";
-export function Edit({ index }: { index?: number }) {
+export function Edit({
+  index,
+  label,
+}: {
+  index?: number;
+  label?: React.ReactNode;
+}) {
   const { profiles } = useProfileStore(),
     [open, show] = useState(false),
     [name, set] = useState(index === undefined ? "" : profiles[index].name),
@@ -26,7 +32,7 @@ export function Edit({ index }: { index?: number }) {
               <span aria-hidden>＋</span>Thêm hồ sơ
             </>
           ) : (
-            "Chỉnh sửa"
+            (label ?? "Chỉnh sửa")
           )}
         </button>
       }

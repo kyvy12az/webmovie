@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Search, Menu, Heart, Bell, ChevronDown } from "lucide-react";
 import { DropdownMenu as MenuRoot } from "radix-ui";
 import { useData } from "@/hooks/data";
-import { normalize } from "@/services/api-client";
-import { matches, options } from "@/services/search.service";
+import SearchOverlay from "./SearchOverlay";
+import { options } from "@/services/search.service";
 import { useUIStore, useAuthStore } from "@/stores";
 import UserMenu from "./UserMenu";
-import { Logo, Art } from "./common";
+import { Logo } from "./common";
 import { Dialog } from "./ui/dialog";
 export const links: Record<string, string> = {
   home: "Trang chủ",
@@ -49,88 +49,6 @@ function Drop({ label, items }: { label: React.ReactNode; items: string[][] }) {
     </MenuRoot.Root>
   );
 }
-function SearchOverlay() {
-  const open = useUIStore((s) => s.search),
-    [q, set] = useState(""),
-    [term, update] = useState(""),
-    [index, pick] = useState(-1),
-    [movies] = useData("movies"),
-    [actors] = useData("actors"),
-    [history, save] = useData("searches"),
-    router = useRouter();
-  useEffect(() => {
-    const id = setTimeout(() => update(q), 300);
-    return () => clearTimeout(id);
-  }, [q]);
-  const list = [
-    ...movies
-      .filter((m) => matches(m, term))
-      .slice(0, term ? 4 : 3)
-      .map((m) => ["/movie/" + m.slug, m.title, m.cover]),
-    ...actors
-      .filter((a) => normalize(a.name).includes(normalize(term)))
-      .slice(0, term ? 2 : 0)
-      .map((a) => ["/actor/" + a.slug, "Diễn viên • " + a.name, a.image]),
-  ];
-  function go(url: string) {
-    if (q.trim()) save([q, ...history.filter((h) => h !== q)].slice(0, 6), "");
-    useUIStore.setState({ search: false });
-    router.push(url);
-  }
-  return (
-    <Dialog
-      title="Tìm kiếm"
-      open={open}
-      change={(search) => useUIStore.setState({ search })}
-    >
-      <input
-        className="w-full"
-        placeholder="Nhập tên phim hoặc diễn viên"
-        value={q}
-        onChange={(e) => {
-          set(e.target.value);
-          pick(-1);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter")
-            go(list[index]?.[0] || "/search?q=" + encodeURIComponent(q));
-          if (e.key === "ArrowDown") pick(Math.min(index + 1, list.length - 1));
-          if (e.key === "ArrowUp") pick(Math.max(index - 1, -1));
-        }}
-      />
-      <p>{history.length ? "Gần đây" : "Phổ biến"}</p>
-      <div className="row">
-        {(history.length
-          ? history
-          : movies.slice(0, 3).map((m) => m.title)
-        ).map((h) => (
-          <button key={h} onClick={() => set(h)}>
-            {h}
-          </button>
-        ))}
-      </div>
-      <p>{term ? "Gợi ý" : "Đang được tìm kiếm"}</p>
-      {list.map(([url, name, image], i) => (
-        <button
-          className={index === i ? "suggestion active" : "suggestion"}
-          key={url}
-          onClick={() => go(url)}
-        >
-          <span className="suggestion-image">
-            <Art src={image} />
-          </span>
-          {name}
-        </button>
-      ))}
-      <button
-        className="btn"
-        onClick={() => go("/search?q=" + encodeURIComponent(q))}
-      >
-        Xem kết quả
-      </button>
-    </Dialog>
-  );
-}
 export default function Header() {
   const signedIn = useAuthStore((s) => s.signedIn);
   const p = usePathname(),
@@ -143,7 +61,7 @@ export default function Header() {
       set(window.scrollY > 35);
     }
     function shortcut(e: KeyboardEvent) {
-      if (e.ctrlKey && e.key === "k") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         useUIStore.setState({ search: true });
       }

@@ -93,15 +93,6 @@
 .top-list b {
   font-size: clamp(16px, 1.35vw, 22px);
 }
-.dialog:has(.suggestion) {
-  width: min(94vw, 900px);
-}
-.dialog:has(.suggestion) input {
-  min-height: 54px;
-}
-.suggestion-image {
-  width: 112px;
-}
 .detail + .pad > .film-tabs {
   margin-bottom: 44px;
 }
@@ -536,9 +527,6 @@
   }
   .profiles .portrait {
     margin: auto;
-  }
-  .suggestion-image {
-    width: 70px;
   }
 }
 .genres-report progress {

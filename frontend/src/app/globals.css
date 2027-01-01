@@ -1026,32 +1026,6 @@ footer .row {
   font-size: 18px;
   color: white;
 }
-.suggestion {
-  display: flex;
-  justify-content: flex-start;
-  gap: 16px;
-  text-align: left;
-  padding: 6px;
-}
-.suggestion-image {
-  position: relative;
-  overflow: hidden;
-  flex: none;
-  width: 84px;
-  aspect-ratio: 16/10;
-  border-radius: 9px;
-}
-.dialog:has(.suggestion) {
-  background: var(--surface);
-}
-.dialog:has(.suggestion) p {
-  margin: 8px 0 0;
-  font-weight: 700;
-  color: white;
-}
-.dialog:has(.suggestion) .row button {
-  background: var(--border);
-}
 .film-tabs button,
 .discover select,
 .library > .row.my-6 a {
@@ -1250,10 +1224,6 @@ footer .row {
   .discover select {
     font-size: 14px;
     padding: 9px 14px;
-  }
-  .dialog:has(.suggestion) {
-    width: min(88vw, 760px);
-    padding: 30px;
   }
   .moods,
   .genre-row {
